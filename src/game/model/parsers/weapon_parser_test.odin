@@ -38,12 +38,12 @@ test_parse_weapon_supported_types :: proc(t: ^testing.T) {
                 weapon_test_stats(
                     "swing",
                     {
-                        "range" = i64(70),
+                        "range" = f64(70),
                         "hitbox" = map[string]data_loading.DocumentValue{
                             "type" = "arc",
-                            "width" = i64(60),
-                            "height" = i64(45),
-                            "offset" = []data_loading.DocumentValue{i64(35), i64(0)},
+                            "width" = f64(60),
+                            "height" = f64(45),
+                            "offset" = []data_loading.DocumentValue{f64(35), f64(0)},
                         },
                     },
                 ),
@@ -65,14 +65,14 @@ test_parse_weapon_supported_types :: proc(t: ^testing.T) {
                 weapon_test_stats(
                     "single",
                     {
-                        "range" = i64(600),
+                        "range" = f64(600),
                         "projectile" = map[string]data_loading.DocumentValue{
-                            "speed" = i64(600),
+                            "speed" = f64(600),
                             "lifetime" = f64(1.0),
                             "trajectory" = "straight",
                             "hitbox" = map[string]data_loading.DocumentValue{
                                 "type" = "circle",
-                                "radius" = i64(2),
+                                "radius" = f64(2),
                             },
                         },
                     },
@@ -96,14 +96,14 @@ test_parse_weapon_supported_types :: proc(t: ^testing.T) {
                 weapon_test_stats(
                     "single",
                     {
-                        "range" = i64(450),
+                        "range" = f64(450),
                         "delivery" = map[string]data_loading.DocumentValue{
-                            "speed" = i64(350),
+                            "speed" = f64(350),
                             "lifetime" = f64(2.0),
                             "trajectory" = "ballistic",
                             "hitbox" = map[string]data_loading.DocumentValue{
                                 "type" = "circle",
-                                "radius" = i64(6),
+                                "radius" = f64(6),
                             },
                         },
                         "explosion" = map[string]data_loading.DocumentValue{
@@ -112,7 +112,7 @@ test_parse_weapon_supported_types :: proc(t: ^testing.T) {
                             "mode" = "instant",
                             "hitbox" = map[string]data_loading.DocumentValue{
                                 "type" = "circle",
-                                "radius" = i64(100),
+                                "radius" = f64(100),
                             },
                             "effect" = "damage",
                             "affects_owner" = true,
@@ -212,6 +212,14 @@ test_parse_weapon_errors :: proc(t: ^testing.T) {
             expected_message = "'stats.range' is missing or must be a number",
         },
         {
+            name = "integer_range",
+            weapon_type = "melee",
+            path = {"stats", "range", ""},
+            replacement = i64(70),
+            expected_parse_error = .INVALID_FORMAT,
+            expected_message = "'stats.range' is missing or must be a number",
+        },
+        {
             name = "unsupported_damage_type",
             weapon_type = "melee",
             path = {"damage_type", "", ""},
@@ -263,6 +271,17 @@ test_parse_weapon_errors :: proc(t: ^testing.T) {
             expected_message = "animation 'attack' frames must be a non-empty sequence",
         },
         {
+            name = "float_fps",
+            weapon_type = "melee",
+            path = {"assets", "animations", "attack"},
+            replacement = map[string]data_loading.DocumentValue{
+                "frames" = []data_loading.DocumentValue{i64(1), i64(2)},
+                "fps" = f64(10),
+            },
+            expected_parse_error = .INVALID_FORMAT,
+            expected_message = "animation 'attack' fps must be an integer",
+        },
+        {
             name = "invalid_audio_clip",
             weapon_type = "melee",
             path = {"assets", "audio", "attack"},
@@ -282,7 +301,7 @@ test_parse_weapon_errors :: proc(t: ^testing.T) {
             name = "invalid_melee_hitbox_offset",
             weapon_type = "melee",
             path = {"stats", "hitbox", "offset"},
-            replacement = []data_loading.DocumentValue{i64(35)},
+            replacement = []data_loading.DocumentValue{f64(35)},
             expected_parse_error = .INVALID_FORMAT,
             expected_message = "'hitbox.offset' must be a two-number sequence",
         },
@@ -360,31 +379,31 @@ test_parse_weapon_errors :: proc(t: ^testing.T) {
 
 @(private="file")
 weapon_test_valid_document :: proc(weapon_type: string) -> data_loading.Document {
-    offset := []data_loading.DocumentValue{i64(35), i64(0)}
+    offset := []data_loading.DocumentValue{f64(35), f64(0)}
     type_specific := map[string]data_loading.DocumentValue{
-        "range" = i64(70),
+        "range" = f64(70),
         "hitbox" = map[string]data_loading.DocumentValue{
             "type" = "arc",
-            "width" = i64(60),
-            "height" = i64(45),
+            "width" = f64(60),
+            "height" = f64(45),
             "offset" = offset,
         },
         "projectile" = map[string]data_loading.DocumentValue{
-            "speed" = i64(600),
+            "speed" = f64(600),
             "lifetime" = f64(1.0),
             "trajectory" = "straight",
             "hitbox" = map[string]data_loading.DocumentValue{
                 "type" = "circle",
-                "radius" = i64(2),
+                "radius" = f64(2),
             },
         },
         "delivery" = map[string]data_loading.DocumentValue{
-            "speed" = i64(350),
+            "speed" = f64(350),
             "lifetime" = f64(2.0),
             "trajectory" = "ballistic",
             "hitbox" = map[string]data_loading.DocumentValue{
                 "type" = "circle",
-                "radius" = i64(6),
+                "radius" = f64(6),
             },
         },
         "explosion" = map[string]data_loading.DocumentValue{
@@ -393,7 +412,7 @@ weapon_test_valid_document :: proc(weapon_type: string) -> data_loading.Document
             "mode" = "instant",
             "hitbox" = map[string]data_loading.DocumentValue{
                 "type" = "circle",
-                "radius" = i64(100),
+                "radius" = f64(100),
             },
             "effect" = "damage",
             "affects_owner" = true,
@@ -412,7 +431,7 @@ weapon_test_stats :: proc(
     type_specific: map[string]data_loading.DocumentValue,
 ) -> map[string]data_loading.DocumentValue {
     stats := map[string]data_loading.DocumentValue{
-        "damage" = map[string]data_loading.DocumentValue{"physical" = i64(20)},
+        "damage" = map[string]data_loading.DocumentValue{"physical" = f64(20)},
         "attack" = map[string]data_loading.DocumentValue{
             "mode" = attack_mode,
             "cooldown" = f64(0.5),

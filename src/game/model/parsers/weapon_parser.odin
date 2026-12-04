@@ -35,7 +35,7 @@ parse_weapon :: proc(
         return {}, invalid_format("field 'description' is missing or must be a string")
     }
 
-    weapon_range, range_is_ok := weapon_required_number(document, "stats", "range")
+    weapon_range, range_is_ok := required_f64(document, "stats", "range")
     if !range_is_ok {
         return {}, invalid_format("'stats.range' is missing or must be a number")
     }
@@ -144,7 +144,7 @@ parse_weapon_damage :: proc(
     }
 
     damage := make(map[utils.Damage_Type]f64, allocator)
-    for damage_type_name, damage_amount_value in damage_mapping {
+    for damage_type_name, _ in damage_mapping {
         damage_type: utils.Damage_Type
         switch damage_type_name {
         case "physical":
@@ -165,7 +165,7 @@ parse_weapon_damage :: proc(
             ))
         }
 
-        damage_amount, amount_is_ok := weapon_number_value(damage_amount_value)
+        damage_amount, amount_is_ok := required_f64(damage_mapping, damage_type_name)
         if !amount_is_ok {
             return {}, invalid_format(strings.concatenate(
                 {"damage value for '", damage_type_name, "' must be a number"},
@@ -204,12 +204,12 @@ parse_weapon_attack :: proc(
         ))
     }
 
-    cooldown, cooldown_is_ok := weapon_required_number(document, "stats", "attack", "cooldown")
+    cooldown, cooldown_is_ok := required_f64(document, "stats", "attack", "cooldown")
     if !cooldown_is_ok {
         return {}, invalid_format("'stats.attack.cooldown' is missing or must be a number")
     }
 
-    use_time, use_time_is_ok := weapon_required_number(document, "stats", "attack", "use_time")
+    use_time, use_time_is_ok := required_f64(document, "stats", "attack", "use_time")
     if !use_time_is_ok {
         return {}, invalid_format("'stats.attack.use_time' is missing or must be a number")
     }
@@ -280,12 +280,12 @@ parse_weapon_assets :: proc(
         }
 
         fps: f32
-        fps_value, has_fps := animation_mapping["fps"]
+        _, has_fps := animation_mapping["fps"]
         if has_fps {
-            fps_number, fps_is_number := weapon_number_value(fps_value)
-            if !fps_is_number {
+            fps_number, fps_is_integer := required_i64(animation_mapping, "fps")
+            if !fps_is_integer {
                 return {}, invalid_format(strings.concatenate(
-                    {"animation '", name, "' fps must be a number"},
+                    {"animation '", name, "' fps must be an integer"},
                     allocator,
                 ))
             }
@@ -399,12 +399,12 @@ parse_weapon_projectile :: proc(
     key: string,
     allocator: runtime.Allocator,
 ) -> (utils.Projectile, Parse_Error) {
-    speed, speed_is_ok := weapon_required_number(document, "stats", key, "speed")
+    speed, speed_is_ok := required_f64(document, "stats", key, "speed")
     if !speed_is_ok {
         return {}, invalid_format("'speed' is missing or must be a number")
     }
 
-    lifetime, lifetime_is_ok := weapon_required_number(document, "stats", key, "lifetime")
+    lifetime, lifetime_is_ok := required_f64(document, "stats", key, "lifetime")
     if !lifetime_is_ok {
         return {}, invalid_format("'lifetime' is missing or must be a number")
     }
@@ -468,23 +468,20 @@ parse_weapon_hitbox :: proc(
 
     switch type_name {
     case "circle":
-        radius_value, has_radius := hitbox_mapping["radius"]
-        radius, radius_is_number := weapon_number_value(radius_value)
-        if !has_radius || !radius_is_number {
+        radius, radius_is_f64 := required_f64(hitbox_mapping, "radius")
+        if !radius_is_f64 {
             return {}, invalid_format("'hitbox.radius' is missing or must be a number")
         }
         return utils.Circle_Hitbox{radius = f32(radius)}, {}
 
     case "arc":
-        width_value, has_width := hitbox_mapping["width"]
-        width, width_is_number := weapon_number_value(width_value)
-        if !has_width || !width_is_number {
+        width, width_is_f64 := required_f64(hitbox_mapping, "width")
+        if !width_is_f64 {
             return {}, invalid_format("'hitbox.width' is missing or must be a number")
         }
 
-        height_value, has_height := hitbox_mapping["height"]
-        height, height_is_number := weapon_number_value(height_value)
-        if !has_height || !height_is_number {
+        height, height_is_f64 := required_f64(hitbox_mapping, "height")
+        if !height_is_f64 {
             return {}, invalid_format("'hitbox.height' is missing or must be a number")
         }
 
@@ -499,8 +496,8 @@ parse_weapon_hitbox :: proc(
 
         offset: [2]f32
         for i in 0..<2 {
-            offset_value_number, is_number := weapon_number_value(offset_values[i])
-            if !is_number {
+            offset_value_number, is_f64 := offset_values[i].(f64)
+            if !is_f64 {
                 return {}, invalid_format("'hitbox.offset' must be a two-number sequence")
             }
             offset[i] = f32(offset_value_number)
@@ -536,7 +533,7 @@ parse_weapon_explosion :: proc(
         ))
     }
 
-    timer, timer_is_ok := weapon_required_number(document, "stats", "explosion", "timer")
+    timer, timer_is_ok := required_f64(document, "stats", "explosion", "timer")
     if !timer_is_ok {
         return {}, invalid_format("'stats.explosion.timer' is missing or must be a number")
     }
@@ -578,31 +575,4 @@ parse_weapon_explosion :: proc(
         effect = .DAMAGE,
         affects_owner = affects_owner,
     }, {}
-}
-
-@(private="file")
-weapon_required_number :: proc(
-    document: ^data_loading.Document,
-    keys: ..string,
-) -> (f64, bool) {
-    value, exists := data_loading.get_path(document, ..keys)
-    if !exists {
-        return 0, false
-    }
-    return weapon_number_value(value)
-}
-
-@(private="file")
-weapon_number_value :: proc(value: data_loading.DocumentValue) -> (f64, bool) {
-    integer, is_i64 := value.(i64)
-    if is_i64 {
-        return f64(integer), true
-    }
-
-    number, is_f64 := value.(f64)
-    if is_f64 {
-        return number, true
-    }
-
-    return 0, false
 }

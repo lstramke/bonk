@@ -8,24 +8,24 @@ damage_type:
 
 stats:
   damage:
-    physical: 20
+    physical: 20.0
   attack:
     mode: single
     cooldown: 0.33
-    use_time: 0
+    use_time: 0.0
   ammunition:
-    magazine_size: 6
-    reserve: 18
+    magazine_size: 6.0
+    reserve: 18.0
     reloadable: true
     reload_time: 1.2
   projectile:
-    speed: 600
+    speed: 600.0
     lifetime: 1.0
     hitbox:
       type: circle
-      radius: 2
+      radius: 2.0
     trajectory: straight
-  range: 600
+  range: 600.0
 
 assets:
   spritesheet: sprites/items/weapons/pistol_sheet.png
