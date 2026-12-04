@@ -103,11 +103,11 @@ damage_type:
 
 stats:
   damage:
-    physical: 20
+    physical: 20.0
   attack:
     mode: single
     cooldown: 0.33
-    use_time: 0
+    use_time: 0.0
 ```
 
 `stats.damage.<damage_type>` ist der Grundschaden einer Schadensinstanz für
@@ -128,8 +128,8 @@ damage_type:
 
 stats:
   damage:
-    physical: 24
-    magic: 16
+    physical: 24.0
+    magic: 16.0
 ```
 
 Jeder Schadensanteil wird getrennt gegen den passenden Schadensmodifikator und
@@ -186,16 +186,16 @@ damage_type:
 
 stats:
   damage:
-    physical: 35
+    physical: 35.0
   attack:
     mode: swing
     cooldown: 0.8
     use_time: 0.25
-  range: 70
+  range: 70.0
   hitbox:
     type: arc
-    width: 60
-    height: 45
+    width: 60.0
+    height: 45.0
     offset: [35, 0]
 ```
 ## Range Weapons
@@ -255,12 +255,12 @@ Beispiel für `single` mit einem geraden Projektil:
 attack:
   mode: single
   cooldown: 0.33
-  use_time: 0
+  use_time: 0.0
 projectile:
-  speed: 600
+  speed: 600.0
   hitbox:
     type: circle
-    radius: 2
+    radius: 2.0
   trajectory: straight
 ```
 
@@ -312,13 +312,13 @@ Beispiel für `ray` mit einem geraden, kurzzeitig aktiven Strahl:
 attack:
   mode: ray
   cooldown: 0.2
-  use_time: 0
+  use_time: 0.0
 ray:
   hitbox:
     type: rectangle
-    size: [700, 8]
+    size: [700.0, 8.0]
   lifetime: 1.0
-  tick_rate: 10
+  tick_rate: 10.0
 ```
 
 Beispiel für einen bogenförmigen Ray:
@@ -327,15 +327,15 @@ Beispiel für einen bogenförmigen Ray:
 attack:
   mode: ray
   cooldown: 0.6
-  use_time: 0
+  use_time: 0.0
 ray:
   hitbox:
     type: arc
-    radius: 180
-    width: 24
-    angle: 60
+    radius: 180.0
+    width: 24.0
+    angle: 60.0
   lifetime: 0.2
-  tick_rate: 5
+  tick_rate: 5.0
 ```
 
 ### Projectile Runtime Object
@@ -378,23 +378,23 @@ damage_type:
 
 stats:
   damage:
-    physical: 20
+    physical: 20.0
   attack:
     mode: single
     cooldown: 0.33
-    use_time: 0
+    use_time: 0.0
   ammunition:
-    magazine_size: 6
+    magazine_size: 6.0
     reserve: 12
     reloadable: true
     reload_time: 1.2
   projectile:
-    speed: 600
+    speed: 600.0
     hitbox:
       type: circle
-      radius: 2
+      radius: 2.0
     trajectory: straight
-  range: 600
+  range: 600.0
 ```
 
 Beispiel für einen Zauberstab mit geradem magischem Projektil:
@@ -409,18 +409,18 @@ damage_type:
 
 stats:
   damage:
-    magic: 28
+    magic: 28.0
   attack:
     mode: single
     cooldown: 0.8
-    use_time: 0
+    use_time: 0.0
   projectile:
-    speed: 320
+    speed: 320.0
     hitbox:
       type: circle
-      radius: 5
+      radius: 5.0
     trajectory: straight
-  range: 640
+  range: 640.0
 ```
 #### Zukünftig
 
@@ -428,13 +428,13 @@ Ein wellenförmiges Projektil kann später dieselbe Struktur verwenden:
 
 ```yaml
 projectile:
-  speed: 320
+  speed: 320.0
   hitbox:
     type: circle
-    radius: 5
+    radius: 5.0
   trajectory: wave
-  amplitude: 18
-  frequency: 3
+  amplitude: 18.0
+  frequency: 3.0
 ```
 
 Beispiel für eine Laserwaffe mit direktem Strahl:
@@ -449,7 +449,7 @@ damage_type:
 
 stats:
   damage:
-    magic: 12
+    magic: 12.0
   attack:
     mode: ray
     cooldown: 0.2
@@ -457,9 +457,9 @@ stats:
   ray:
     hitbox:
       type: rectangle
-      size: [700, 8]
+      size: [700.0, 8.0]
     lifetime: 1.0
-    tick_rate: 10
+    tick_rate: 10.0
 ```
 
 ## Explosive Weapons
@@ -555,25 +555,25 @@ damage_type:
 
 stats:
   damage:
-    physical: 60
+    physical: 60.0
   attack:
     mode: single
     cooldown: 1.0
     use_time: 0.2
   delivery:
-    speed: 350
+    speed: 350.0
     hitbox:
       type: circle
-      radius: 6
+      radius: 6.0
     trajectory: ballistic
-  range: 450
+  range: 450.0
   explosion:
     trigger: timer
     timer: 2.0
     mode: instant
     hitbox:
       type: circle
-      radius: 100
+      radius: 100.0
     effect: damage
     affects_owner: true
 ```
@@ -585,18 +585,18 @@ explosion:
   trigger: impact
   hitbox:
     type: circle
-    radius: 40
+    radius: 40.0
   effect: projectiles
   projectiles:
-    count: 8
-    spread: 360
+    count: 8.0
+    spread: 360.0
     damage:
-      physical: 10
-    speed: 220
+      physical: 10.0
+    speed: 220.0
     lifetime: 1.5
     hitbox:
       type: circle
-      radius: 3
+      radius: 3.0
   affects_owner: false
 ```
 
@@ -607,10 +607,10 @@ explosion:
   trigger: impact
   mode: tick
   lifetime: 2.0
-  tick_rate: 4
+  tick_rate: 4.0
   hitbox:
     type: circle
-    radius: 80
+    radius: 80.0
   effect: damage
   affects_owner: false
 ```
@@ -632,24 +632,24 @@ damage_type:
 
 stats:
   damage:
-    physical: 20
+    physical: 20.0
   attack:
     mode: single
     cooldown: 0.33
-    use_time: 0
+    use_time: 0.0
   ammunition:
-    magazine_size: 6
-    reserve: 18
+    magazine_size: 6.0
+    reserve: 18.0
     reloadable: true
     reload_time: 1.2
   projectile:
-    speed: 600
+    speed: 600.0
     lifetime: 1.0
     hitbox:
       type: circle
-      radius: 2
+      radius: 2.0
     trajectory: straight
-  range: 600
+  range: 600.0
 
 assets:
   spritesheet: sprites/items/weapons/pistol_sheet.png
