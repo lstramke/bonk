@@ -51,7 +51,7 @@ id: poison
 type: poison
 
 defaults:
-  damage: 5
+  damage: 5.0
   damage_type: magic
   duration: 6.0
   tick_interval: 1.0
@@ -65,7 +65,7 @@ assets:
 
 Bei `poison` beschreibt `damage` den Schaden pro Tick. `tick_interval` bestimmt den Abstand zwischen den einzelnen Schadensanwendungen.
 
-Bei einer `duration` von `6.0` Sekunden und einem `tick_interval` von `1.0` Sekunden wird der Schaden beispielsweise sechs Mal angewendet. Mit `damage: 5` entstehen dadurch insgesamt 30 Schaden, sofern jeder Tick erfolgreich angewendet wird.
+Bei einer `duration` von `6.0` Sekunden und einem `tick_interval` von `1.0` Sekunden wird der Schaden beispielsweise sechs Mal angewendet. Mit `damage: 5.0` entstehen dadurch insgesamt 30 Schaden, sofern jeder Tick erfolgreich angewendet wird.
 
 `damage_type` bestimmt die Schadensart des periodischen Schadens. Im Beispiel ist der Giftschaden zunächst `magic`.
 
@@ -96,7 +96,7 @@ Beispiel für eine Effekt-Referenz in einem Item:
 effects:
   - id: poison
     overrides:
-      damage: 8
+      damage: 8.0
       duration: 10.0
       tick_interval: 0.5
 ```

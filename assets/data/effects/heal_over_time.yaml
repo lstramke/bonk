@@ -2,8 +2,8 @@ id: heal_over_time
 type: heal
 
 defaults:
-  amount_per_tick: 10
-  duration: 5
+  amount_per_tick: 10.0
+  duration: 5.0
 
 
 assets:
