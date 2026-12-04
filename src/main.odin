@@ -117,17 +117,21 @@ main :: proc() {
     registry.register_effect(&effect_regsitry, &effect2)
     registry.register_effect(&effect_regsitry, &effect3)
 
-    fmt.println(registry.get_effect(&effect_regsitry, "instant_heal"))
-    fmt.println(registry.get_effect(&effect_regsitry, "heal_over_time"))
-    fmt.println(registry.get_effect(&effect_regsitry, "instant_slow"))
+    //fmt.println(registry.get_effect(&effect_regsitry, "instant_heal"))
+    //fmt.println(registry.get_effect(&effect_regsitry, "heal_over_time"))
+    //fmt.println(registry.get_effect(&effect_regsitry, "instant_slow"))
 
     potion_document, p_doc_err := data_loading.load(&loader, "data/items/potions/healing_potion.yaml", document_allocator)
 
     potion, potion_err := parsers.parse_potion(&potion_document, &effect_regsitry, definition_allocator)
     vmem.arena_free_all(&document_arena)
 
-    fmt.println(potion)
-    fmt.println(registry.get_effect(&effect_regsitry, "instant_heal"))
+    potion_registry := registry.create_potion_registry(definition_allocator)
+
+    registry.register_potion(&potion_registry, &potion)
+
+    //fmt.println(registry.get_potion(&potion_registry, "healing_potion"))
+    //fmt.println(registry.get_effect(&effect_regsitry, "instant_heal"))
 
     vmem.arena_free_all(&definition_arena)
 }
