@@ -54,6 +54,7 @@ parse_drink_potion :: proc(
         return {}, commons_err
     }
 
+    log.debugf("Parsed potion '%s' (type: drink)", commons.id)
     return potions.Potion_Drink{template = commons}, {}
 }
 
@@ -73,6 +74,7 @@ parse_throw_potion :: proc(
         return {}, projectile_err
     }
 
+    log.debugf("Parsed potion '%s' (type: throw)", commons.id)
     return potions.Potion_Throw{
         template = commons,
         projectile = projectile,
