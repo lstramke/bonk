@@ -6,7 +6,7 @@ Weapon_Common :: struct {
     id: string,
     display_name: string,
     description: string,
-    damage: map[utils.Damage_Type]f32,
+    damage: map[utils.Damage_Type]f64,
     attack: Attack,
     assets: utils.Assets
 }

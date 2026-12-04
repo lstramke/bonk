@@ -1,0 +1,207 @@
+package parsers
+
+import "../../../data_loading"
+
+/*
+required_string retrieves a string from a document path or mapping key.
+*/
+required_string :: proc {
+    required_string_from_document,
+    required_string_from_mapping,
+}
+
+required_string_from_document :: proc(
+    document: ^data_loading.Document,
+    keys: ..string,
+) -> (string, bool) {
+    value, exists := data_loading.get_path(document, ..keys)
+    if !exists {
+        return "", false
+    }
+
+    result, ok := value.(string)
+    return result, ok
+}
+
+required_string_from_mapping :: proc(
+    mapping: map[string]data_loading.DocumentValue,
+    key: string,
+) -> (string, bool) {
+    value, exists := mapping[key]
+    if !exists {
+        return "", false
+    }
+
+    result, ok := value.(string)
+    return result, ok
+}
+
+/*
+required_i64 retrieves an i64 from a document path or mapping key.
+*/
+required_i64 :: proc {
+    required_i64_from_document,
+    required_i64_from_mapping,
+}
+
+required_i64_from_document :: proc(
+    document: ^data_loading.Document,
+    keys: ..string,
+) -> (i64, bool) {
+    value, exists := data_loading.get_path(document, ..keys)
+    if !exists {
+        return 0, false
+    }
+
+    result, ok := value.(i64)
+    return result, ok
+}
+
+required_i64_from_mapping :: proc(
+    mapping: map[string]data_loading.DocumentValue,
+    key: string,
+) -> (i64, bool) {
+    value, exists := mapping[key]
+    if !exists {
+        return 0, false
+    }
+
+    result, ok := value.(i64)
+    return result, ok
+}
+
+/*
+required_f64 retrieves an f64 from a document path or mapping key.
+*/
+required_f64 :: proc {
+    required_f64_from_document,
+    required_f64_from_mapping,
+}
+
+required_f64_from_document :: proc(
+    document: ^data_loading.Document,
+    keys: ..string,
+) -> (f64, bool) {
+    value, exists := data_loading.get_path(document, ..keys)
+    if !exists {
+        return 0, false
+    }
+
+    result, ok := value.(f64)
+    return result, ok
+}
+
+required_f64_from_mapping :: proc(
+    mapping: map[string]data_loading.DocumentValue,
+    key: string,
+) -> (f64, bool) {
+    value, exists := mapping[key]
+    if !exists {
+        return 0, false
+    }
+
+    result, ok := value.(f64)
+    return result, ok
+}
+
+/*
+required_bool retrieves a boolean from a document path or mapping key.
+*/
+required_bool :: proc {
+    required_bool_from_document,
+    required_bool_from_mapping,
+}
+
+required_bool_from_document :: proc(
+    document: ^data_loading.Document,
+    keys: ..string,
+) -> (bool, bool) {
+    value, exists := data_loading.get_path(document, ..keys)
+    if !exists {
+        return false, false
+    }
+
+    result, ok := value.(bool)
+    return result, ok
+}
+
+required_bool_from_mapping :: proc(
+    mapping: map[string]data_loading.DocumentValue,
+    key: string,
+) -> (bool, bool) {
+    value, exists := mapping[key]
+    if !exists {
+        return false, false
+    }
+
+    result, ok := value.(bool)
+    return result, ok
+}
+
+/*
+required_array retrieves an array from a document path or mapping key.
+*/
+required_array :: proc {
+    required_array_from_document,
+    required_array_from_mapping,
+}
+
+required_array_from_document :: proc(
+    document: ^data_loading.Document,
+    keys: ..string,
+) -> ([]data_loading.DocumentValue, bool) {
+    value, exists := data_loading.get_path(document, ..keys)
+    if !exists {
+        return nil, false
+    }
+
+    result, ok := value.([]data_loading.DocumentValue)
+    return result, ok
+}
+
+required_array_from_mapping :: proc(
+    mapping: map[string]data_loading.DocumentValue,
+    key: string,
+) -> ([]data_loading.DocumentValue, bool) {
+    value, exists := mapping[key]
+    if !exists {
+        return nil, false
+    }
+
+    result, ok := value.([]data_loading.DocumentValue)
+    return result, ok
+}
+
+/*
+required_mapping retrieves a mapping from a document path or mapping key.
+*/
+required_mapping :: proc {
+    required_mapping_from_document,
+    required_mapping_from_mapping,
+}
+
+required_mapping_from_document :: proc(
+    document: ^data_loading.Document,
+    keys: ..string,
+) -> (map[string]data_loading.DocumentValue, bool) {
+    value, exists := data_loading.get_path(document, ..keys)
+    if !exists {
+        return nil, false
+    }
+
+    result, ok := value.(map[string]data_loading.DocumentValue)
+    return result, ok
+}
+
+required_mapping_from_mapping :: proc(
+    mapping: map[string]data_loading.DocumentValue,
+    key: string,
+) -> (map[string]data_loading.DocumentValue, bool) {
+    value, exists := mapping[key]
+    if !exists {
+        return nil, false
+    }
+
+    result, ok := value.(map[string]data_loading.DocumentValue)
+    return result, ok
+}
