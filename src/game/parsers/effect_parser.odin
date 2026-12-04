@@ -42,7 +42,7 @@ parse_effect :: proc(
 
     switch effect_type {
         case "heal":
-            effect, parse_err =  parse_heal(document, commons)
+            effect, parse_err = parse_heal(document, commons)
         case "speed_modifier":
             effect, parse_err = parse_speed_modifier(document, commons)
         case:
@@ -112,10 +112,10 @@ parse_heal :: proc(
     commons: effects.Effect_Commons,
 ) -> (effects.Effect, Parse_Error) {
     base_mapping :: "defaults"
-    amount, has_amount := required_i64(document, base_mapping, "amount")
-    amount_per_tick, has_amount_per_tick := required_i64(document, base_mapping, "amount_per_tick")
+    amount, has_amount := required_f64(document, base_mapping, "amount")
+    amount_per_tick, has_amount_per_tick := required_f64(document, base_mapping, "amount_per_tick")
 
-    if has_amount == has_amount_per_tick {
+    if has_amount && has_amount_per_tick {
         return {}, invalid_effect(
             "heal defaults must contain exactly one of 'amount' or 'amount_per_tick'",
         )
@@ -124,11 +124,11 @@ parse_heal :: proc(
     if has_amount {
         return effects.Instant_Heal{
             commons = commons,
-            amount = i32(amount),
+            amount = amount,
         }, {}
     }
 
-    duration, duration_is_ok := required_i64(document, base_mapping, "duration")
+    duration, duration_is_ok := required_f64(document, base_mapping, "duration")
     if !duration_is_ok {
         return {}, invalid_effect(
             "heal-over-time 'duration' is missing or must be an integer",
@@ -137,8 +137,8 @@ parse_heal :: proc(
 
     return effects.Heal_Over_Time{
         commons = commons,
-        amount_per_tick = i32(amount_per_tick),
-        duration = f32(duration),
+        amount_per_tick = amount_per_tick,
+        duration = duration,
     }, {}
 }
 
@@ -160,7 +160,7 @@ parse_speed_modifier :: proc(
 
     return effects.Speed_Modifier{
         commons = commons,
-        multiplier = f32(multiplier),
-        duration = f32(duration),
+        multiplier = multiplier,
+        duration = duration,
     }, {}
 }

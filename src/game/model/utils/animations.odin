@@ -2,7 +2,7 @@ package utils
 
 Animation :: struct {
     frames: []int,
-    fps: f32,
+    fps: i64,
 }
 
 animation_equals :: proc(a, b: Animation) -> bool {

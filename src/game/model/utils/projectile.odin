@@ -1,8 +1,8 @@
 package utils
 
 Projectile :: struct {
-    speed: f32,
-    lifetime: f32,
+    speed: f64,
+    lifetime: f64,
     trajectory: Trajectory,
     hitbox: Hitbox,
 }
