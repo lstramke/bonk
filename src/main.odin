@@ -7,6 +7,7 @@ import vmem "core:mem/virtual"
 import rl "vendor:raylib"
 
 import "data_loading"
+import "game/parsers"
 
 main :: proc() {
 
@@ -53,18 +54,19 @@ main :: proc() {
     fmt.println(path_resolver.asset_root)
     loader := data_loading.create_yaml_data_loader(path_resolver)
 
-	document, err := data_loading.load(&loader, "data/characters/frank.yaml", document_allocator)
+	document, err := data_loading.load(&loader, "data/items/weapons/pistol.yaml", document_allocator)
 	if err.type != .NONE {
 		fmt.println(err.message)
 	}
 	data_loading.debug_print(&document)
-
+    
+    weapon, errorr := parsers.parse_weapon(&document, document_allocator)
+    if errorr.type != .NONE {
+        fmt.println(errorr.message)
+    }
+    fmt.println(weapon)
     vmem.arena_free_all(&document_arena)
 
-	document, err = data_loading.load(&loader, "maps/grasslands.yaml", document_allocator)
-	if err.type != .NONE {
-		fmt.println(err.message)
-	}
 	//data_loading.debug_print(&document)
 
 }

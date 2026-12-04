@@ -3,9 +3,9 @@
 package parsers
 
 import "core:testing"
-import "../../../data_loading"
-import "../utils"
-import "../weapons"
+import "../../data_loading"
+import "../model/utils"
+import "../model/weapons"
 
 @(private="file")
 Weapon_Test_Case :: struct {

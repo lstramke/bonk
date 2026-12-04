@@ -1,6 +1,6 @@
 package parsers
 
-import "../../../data_loading"
+import "../../data_loading"
 
 /*
 required_string retrieves a string from a document path or mapping key.

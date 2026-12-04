@@ -3,9 +3,9 @@ package parsers
 import "base:runtime"
 import "core:log"
 import "core:strings"
-import "../../../data_loading"
-import "../utils"
-import "../weapons"
+import "../../data_loading"
+import "../model/utils"
+import "../model/weapons"
 
 parse_weapon :: proc(
     document: ^data_loading.Document,
