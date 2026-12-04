@@ -121,5 +121,13 @@ main :: proc() {
     fmt.println(registry.get_effect(&effect_regsitry, "heal_over_time"))
     fmt.println(registry.get_effect(&effect_regsitry, "instant_slow"))
 
+    potion_document, p_doc_err := data_loading.load(&loader, "data/items/potions/healing_potion.yaml", document_allocator)
+
+    potion, potion_err := parsers.parse_potion(&potion_document, &effect_regsitry, definition_allocator)
+    vmem.arena_free_all(&document_arena)
+
+    fmt.println(potion)
+    fmt.println(registry.get_effect(&effect_regsitry, "instant_heal"))
+
     vmem.arena_free_all(&definition_arena)
 }

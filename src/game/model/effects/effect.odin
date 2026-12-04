@@ -8,15 +8,6 @@ Effect :: union #no_nil{
     Speed_Modifier,
 }
 
-/*
-clone_effect builds an effect with replacement values while preserving its commons.
-*/
-clone_effect :: proc {
-    clone_instant_heal,
-    clone_heal_over_time,
-    clone_speed_modifier,
-}
-
 get_effect_id :: proc(effect: ^Effect) -> string {
     switch value in effect {
     case Instant_Heal:
