@@ -104,26 +104,26 @@ test_effect_parser :: proc(t: ^testing.T) {
         },
     }
 
-    for test_case in effect_testcases {
+    for testcase in effect_testcases {
         effect, parse_error := parse_effect(
-            test_case.document,
+            testcase.document,
             context.allocator,
         )
 
-        if !testing.expect_value(t, parse_error.type, test_case.expected_error) {
+        if !testing.expect_value(t, parse_error.type, testcase.expected_error) {
             log.errorf(
                 "%s: unexpected error: %s",
-                test_case.description,
+                testcase.description,
                 parse_error.message,
             )
             continue
         }
 
-        if test_case.expected_error == .NONE {
+        if testcase.expected_error == .NONE {
             testing.expect(
                 t,
-                effects.effect_equals(effect, test_case.expected),
-                test_case.description,
+                effects.effect_equals(effect, testcase.expected),
+                testcase.description,
             )
         }
     }
