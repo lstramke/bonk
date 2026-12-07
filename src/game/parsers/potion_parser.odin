@@ -23,7 +23,7 @@ parse_potion :: proc(
 
     potion_type, potion_type_is_ok := required_string(document, "type")
     if !potion_type_is_ok {
-        return {}, invalid_potion("field 'type' is missing or must be a string")
+        return {}, invalid_format("field 'type' is missing or must be a string")
     }
 
     switch potion_type {
@@ -32,15 +32,10 @@ parse_potion :: proc(
     case "throw":
         return parse_throw_potion(document, effect_registry, allocator)
     case:
-        return {}, invalid_potion(
+        return {}, invalid_format(
             strings.concatenate({"unsupported potion type: ", potion_type}, allocator),
         )
     }
-}
-
-@(private="file")
-invalid_potion :: proc(message: string) -> Parse_Error {
-    return Parse_Error{type = .INVALID_FORMAT, message = message}
 }
 
 @(private="file")
@@ -89,32 +84,32 @@ parse_potion_commons :: proc(
 ) -> (potions.Potion_Commons, Parse_Error) {
     id, id_is_ok := required_string(document, "id")
     if !id_is_ok {
-        return {}, invalid_potion("field 'id' is missing or must be a string")
+        return {}, invalid_format("field 'id' is missing or must be a string")
     }
 
     display_name, display_name_is_ok := required_string(document, "display_name")
     if !display_name_is_ok {
-        return {}, invalid_potion("field 'display_name' is missing or must be a string")
+        return {}, invalid_format("field 'display_name' is missing or must be a string")
     }
 
     description, description_is_ok := required_string(document, "description")
     if !description_is_ok {
-        return {}, invalid_potion("field 'description' is missing or must be a string")
+        return {}, invalid_format("field 'description' is missing or must be a string")
     }
 
     stats_mapping, stats_is_ok := required_mapping(document, "stats")
     if !stats_is_ok {
-        return {}, invalid_potion("field 'stats' is missing or must be a mapping")
+        return {}, invalid_format("field 'stats' is missing or must be a mapping")
     }
 
     use_time, use_time_is_number := required_f64(stats_mapping, "use_time")
     if !use_time_is_number {
-        return {}, invalid_potion("stat 'use_time' is missing or must be a floating-point number")
+        return {}, invalid_format("stat 'use_time' is missing or must be a floating-point number")
     }
 
     target_name, target_is_ok := required_string(stats_mapping, "target")
     if !target_is_ok {
-        return {}, invalid_potion("stat 'target' is missing or must be a string")
+        return {}, invalid_format("stat 'target' is missing or must be a string")
     }
 
     target: potions.Potion_Target
@@ -124,14 +119,14 @@ parse_potion_commons :: proc(
         case "area":
             target = .AREA
         case:
-            return {}, invalid_potion("unsupported potion target")
+            return {}, invalid_format("unsupported potion target")
     }
 
     area: ^utils.Hitbox = nil
     if target == .AREA {
         area_mapping, area_mapping_is_ok := required_mapping(stats_mapping, "area")
         if !area_mapping_is_ok {
-            return {}, invalid_potion("stat 'area' is required and must be a mapping when target is 'area'")
+            return {}, invalid_format("stat 'area' is required and must be a mapping when target is 'area'")
         }
 
         parsed_area, area_err := parse_hitbox(area_mapping)
@@ -178,31 +173,31 @@ parse_potion_effects :: proc(
 ) -> ([]effects.Effect, Parse_Error) {
     effect_values, effects_are_array := required_array(document, "stats", "effects")
     if !effects_are_array || len(effect_values) == 0 {
-        return nil, invalid_potion("stat 'effects' is missing or must be a non-empty array")
+        return nil, invalid_format("stat 'effects' is missing or must be a non-empty array")
     }
 
     parsed_effects := make([]effects.Effect, len(effect_values), allocator)
     for effect_value, index in effect_values {
         effect_mapping, is_mapping := effect_value.(map[string]data_loading.DocumentValue)
         if !is_mapping {
-            return nil, invalid_potion("effect entries must be mappings")
+            return nil, invalid_format("effect entries must be mappings")
         }
 
         id, id_is_string := required_string(effect_mapping, "id")
         if !id_is_string {
-            return nil, invalid_potion("effect entry field 'id' is missing or must be a string")
+            return nil, invalid_format("effect entry field 'id' is missing or must be a string")
         }
 
         effect, effect_exists := registry.get_effect(effect_registry, id)
         if !effect_exists {
-            return nil, invalid_potion(strings.concatenate({"effect '", id, "' is not registered"}, allocator))
+            return nil, invalid_format(strings.concatenate({"effect '", id, "' is not registered"}, allocator))
         }
 
         _, has_overrides := effect_mapping["overrides"]
         if has_overrides {
             overrides, is_mapping := required_mapping(effect_mapping, "overrides")
             if !is_mapping {
-                return nil, invalid_potion("effect 'overrides' must be a mapping")
+                return nil, invalid_format("effect 'overrides' must be a mapping")
             }
 
             apply_effect_overrides(&effect, overrides)
@@ -279,22 +274,22 @@ parse_potion_projectile :: proc(
 ) -> (utils.Projectile, Parse_Error) {
     projectile_mapping, projectile_is_ok := required_mapping(document, "stats", "projectile")
     if !projectile_is_ok {
-        return {}, invalid_potion("stat 'projectile' is required for throw potions")
+        return {}, invalid_format("stat 'projectile' is required for throw potions")
     }
 
     speed, speed_is_number := required_f64(projectile_mapping, "speed")
     if !speed_is_number {
-        return {}, invalid_potion("projectile 'speed' is missing or must be a floating-point number")
+        return {}, invalid_format("projectile 'speed' is missing or must be a floating-point number")
     }
 
     lifetime, lifetime_is_number := required_f64(projectile_mapping, "lifetime")
     if !lifetime_is_number {
-        return {}, invalid_potion("projectile 'lifetime' is missing or must be a floating-point number")
+        return {}, invalid_format("projectile 'lifetime' is missing or must be a floating-point number")
     }
 
     hitbox_mapping, hitbox_is_ok := required_mapping(projectile_mapping, "hitbox")
     if !hitbox_is_ok {
-        return {}, invalid_potion("projectile 'hitbox' is missing or must be a mapping")
+        return {}, invalid_format("projectile 'hitbox' is missing or must be a mapping")
     }
     hitbox, hitbox_err := parse_hitbox(hitbox_mapping)
     if hitbox_err.type != .NONE {
@@ -303,12 +298,12 @@ parse_potion_projectile :: proc(
 
     trajectory_name, trajectory_is_string := required_string(projectile_mapping, "trajectory")
     if !trajectory_is_string {
-        return {}, invalid_potion("projectile 'trajectory' is missing or must be a string")
+        return {}, invalid_format("projectile 'trajectory' is missing or must be a string")
     }
 
     trajectory, trajectory_is_supported := utils.trajectory_from_string(trajectory_name)
     if !trajectory_is_supported {
-        return {}, invalid_potion("unsupported projectile trajectory")
+        return {}, invalid_format("unsupported projectile trajectory")
     }
 
     return utils.Projectile{
@@ -325,21 +320,21 @@ parse_hitbox :: proc(
 ) -> (utils.Hitbox, Parse_Error) {
     hitbox_type, type_is_string := required_string(hitbox_mapping, "type")
     if !type_is_string {
-        return {}, invalid_potion("hitbox 'type' is missing or must be a string")
+        return {}, invalid_format("hitbox 'type' is missing or must be a string")
     }
 
     if hitbox_type != "circle" {
-        return {}, invalid_potion("unsupported hitbox type for potions")
+        return {}, invalid_format("unsupported hitbox type for potions")
     }
 
     radius, radius_is_number := required_f64(hitbox_mapping, "radius")
     if !radius_is_number {
-        return {}, invalid_potion(
+        return {}, invalid_format(
             "circle hitbox 'radius' is missing or must be a floating-point number",
         )
     }
     if radius <= 0 {
-        return {}, invalid_potion("circle hitbox 'radius' must be a positive number")
+        return {}, invalid_format("circle hitbox 'radius' must be a positive number")
     }
 
     return utils.Circle_Hitbox{radius = radius}, {}
@@ -354,43 +349,43 @@ parse_potion_assets :: proc(
 
     assets_mapping, assets_is_ok := required_mapping(document, base_mapping)
     if !assets_is_ok {
-        return {}, invalid_potion("field 'assets' is missing or must be a mapping")
+        return {}, invalid_format("field 'assets' is missing or must be a mapping")
     }
 
     spritesheet, spritesheet_is_ok := required_string(assets_mapping, "spritesheet")
     if !spritesheet_is_ok {
-        return {}, invalid_potion("asset 'spritesheet' is missing or must be a string")
+        return {}, invalid_format("asset 'spritesheet' is missing or must be a string")
     }
 
     animation_mapping, is_mapping := required_mapping(assets_mapping, "animation")
     if !is_mapping || len(animation_mapping) == 0 {
-        return {}, invalid_potion("asset 'animation' is missing or must be a non-empty mapping")
+        return {}, invalid_format("asset 'animation' is missing or must be a non-empty mapping")
     }
 
     animations := make(map[string]utils.Animation, allocator)
     for name, _ in animation_mapping {
         animation_definition, is_definition := required_mapping(animation_mapping, name)
         if !is_definition {
-            return {}, invalid_potion("animation definitions must be mappings")
+            return {}, invalid_format("animation definitions must be mappings")
         }
 
         frame_array, frame_array_is_ok := required_array(animation_definition, "frames")
         if !frame_array_is_ok {
-            return {}, invalid_potion("animation 'frames' is missing or must be an integer array")
+            return {}, invalid_format("animation 'frames' is missing or must be an integer array")
         }
 
         frames := make([]int, len(frame_array), allocator)
         for value, index in frame_array {
             frame, is_integer := value.(i64)
             if !is_integer {
-                return {}, invalid_potion("animation 'frames' must contain only integers")
+                return {}, invalid_format("animation 'frames' must contain only integers")
             }
             frames[index] = int(frame)
         }
 
         fps_integer, fps_is_integer := required_i64(animation_definition, "fps")
         if !fps_is_integer {
-            return {}, invalid_potion("animation 'fps' is missing or must be an integer")
+            return {}, invalid_format("animation 'fps' is missing or must be an integer")
         }
 
         animations[strings.clone(name, allocator)] = utils.Animation{
@@ -405,7 +400,7 @@ parse_potion_assets :: proc(
         if _, is_null := audio_value.(data_loading.Null); !is_null {
             audio_mapping, is_mapping := required_mapping(assets_mapping, "audio")
             if !is_mapping {
-                return {}, invalid_potion("asset 'audio' must be a mapping or null")
+                return {}, invalid_format("asset 'audio' must be a mapping or null")
             }
 
             for name, clip_value in audio_mapping {
@@ -415,7 +410,7 @@ parse_potion_assets :: proc(
 
                 clip, is_string := required_string(audio_mapping, name)
                 if !is_string {
-                    return {}, invalid_potion("audio clip paths must be strings or null")
+                    return {}, invalid_format("audio clip paths must be strings or null")
                 }
 
                 clips[strings.clone(name, allocator)] = strings.clone(clip, allocator)

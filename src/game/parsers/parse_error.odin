@@ -10,3 +10,8 @@ Parse_Error_Type :: enum {
     EMPTY_DOCUMENT,
     INVALID_FORMAT,
 }
+
+@(private)
+invalid_format :: proc(message: string) -> Parse_Error {
+    return Parse_Error{type = .INVALID_FORMAT, message = message}
+}

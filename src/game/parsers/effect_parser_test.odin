@@ -47,7 +47,7 @@ test_effect_parser :: proc(t: ^testing.T) {
         {
             description = "instant heal",
             document = make_effect_document("test_heal", "heal", {
-                "amount" = i64(50),
+                "amount" = f64(50),
             }),
             expected = effects.Instant_Heal{
                 id = "test_heal",
@@ -59,8 +59,8 @@ test_effect_parser :: proc(t: ^testing.T) {
         {
             description = "heal over time",
             document = make_effect_document("test_hot", "heal", {
-                "amount_per_tick" = i64(10),
-                "duration" = i64(5),
+                "amount_per_tick" = f64(10),
+                "duration" = f64(5),
             }),
             expected = effects.Heal_Over_Time{
                 id = "test_hot",
@@ -97,8 +97,8 @@ test_effect_parser :: proc(t: ^testing.T) {
         {
             description = "heal with both amount fields",
             document = make_effect_document("test_invalid_heal", "heal", {
-                "amount" = i64(50),
-                "amount_per_tick" = i64(10),
+                "amount" = f64(50),
+                "amount_per_tick" = f64(10),
             }),
             expected_error = .INVALID_FORMAT,
         },
