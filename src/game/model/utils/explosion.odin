@@ -20,3 +20,12 @@ Explosion_Mode :: enum {
 Explosion_Effect :: enum {
     DAMAGE,
 }
+
+explosion_equals :: proc(a, b: Explosion) -> bool {
+    return a.trigger == b.trigger &&
+        a.timer == b.timer &&
+        a.mode == b.mode &&
+        hitbox_equals(a.hitbox, b.hitbox) &&
+        a.effect == b.effect &&
+        a.affects_owner == b.affects_owner
+}
