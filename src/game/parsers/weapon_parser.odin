@@ -94,13 +94,11 @@ parse_weapon_damage :: proc(
     document: ^data_loading.Document,
     allocator: runtime.Allocator,
 ) -> (map[utils.Damage_Type]f64, Parse_Error) {
-    damage_types_value, has_damage_types := data_loading.get_path(document, "damage_type")
-    if !has_damage_types {
+    damage_types, damage_types_ok := required_array(document, "damage_type")
+    if !damage_types_ok {
         return {}, invalid_format("field 'damage_type' is missing or must be a sequence")
     }
-
-    damage_types, is_sequence := damage_types_value.([]data_loading.DocumentValue)
-    if !is_sequence || len(damage_types) == 0 {
+    if len(damage_types) == 0 {
         return {}, invalid_format("'damage_type' must contain at least one damage type")
     }
 
@@ -133,14 +131,9 @@ parse_weapon_damage :: proc(
         declared_types[damage_type] = true
     }
 
-    damage_value, has_damage := data_loading.get_path(document, "stats", "damage")
-    if !has_damage {
+    damage_mapping, damage_ok := required_mapping(document, "stats", "damage")
+    if !damage_ok {
         return {}, invalid_format("field 'stats.damage' is missing or must be a mapping")
-    }
-
-    damage_mapping, is_mapping := damage_value.(map[string]data_loading.DocumentValue)
-    if !is_mapping {
-        return {}, invalid_format("field 'stats.damage' must be a mapping")
     }
 
     damage := make(map[utils.Damage_Type]f64, allocator)
@@ -231,15 +224,9 @@ parse_weapon_assets :: proc(
         return {}, invalid_format("'assets.spritesheet' is missing or must be a string")
     }
 
-    animations_value, has_animations := data_loading.get_path(document, "assets", "animations")
-    if !has_animations {
+    animations_mapping, animations_ok := required_mapping(document, "assets", "animations")
+    if !animations_ok {
         return {}, invalid_format("'assets.animations' is missing or must be a mapping")
-    }
-
-    animations_mapping, animations_is_mapping :=
-        animations_value.(map[string]data_loading.DocumentValue)
-    if !animations_is_mapping {
-        return {}, invalid_format("'assets.animations' must be a mapping")
     }
 
     animations := make(map[string]utils.Animation, allocator)
@@ -252,15 +239,8 @@ parse_weapon_assets :: proc(
             ))
         }
 
-        frames_value, has_frames := animation_mapping["frames"]
-        if !has_frames {
-            return {}, invalid_format(strings.concatenate(
-                {"animation '", name, "' is missing 'frames'"},
-                allocator,
-            ))
-        }
-        frame_values, frames_are_sequence := frames_value.([]data_loading.DocumentValue)
-        if !frames_are_sequence || len(frame_values) == 0 {
+        frame_values, frames_ok := required_array(animation_mapping, "frames")
+        if !frames_ok || len(frame_values) == 0 {
             return {}, invalid_format(strings.concatenate(
                 {"animation '", name, "' frames must be a non-empty sequence"},
                 allocator,
@@ -298,14 +278,9 @@ parse_weapon_assets :: proc(
         }
     }
 
-    audio_value, has_audio := data_loading.get_path(document, "assets", "audio")
-    if !has_audio {
+    audio_mapping, audio_ok := required_mapping(document, "assets", "audio")
+    if !audio_ok {
         return {}, invalid_format("'assets.audio' is missing or must be a mapping")
-    }
-
-    audio_mapping, audio_is_mapping := audio_value.(map[string]data_loading.DocumentValue)
-    if !audio_is_mapping {
-        return {}, invalid_format("'assets.audio' must be a mapping")
     }
 
     clips := make(map[string]string, allocator)
@@ -333,11 +308,11 @@ parse_melee_weapon :: proc(
     range: f32,
     allocator: runtime.Allocator,
 ) -> (weapons.Weapon, Parse_Error) {
-    hitbox_value, has_hitbox := data_loading.get_path(document, "stats", "hitbox")
-    if !has_hitbox {
+    hitbox_mapping, hitbox_ok := required_mapping(document, "stats", "hitbox")
+    if !hitbox_ok {
         return {}, invalid_format("'stats.hitbox' is missing or must be a mapping")
     }
-    hitbox, hitbox_err := parse_weapon_hitbox(hitbox_value, allocator)
+    hitbox, hitbox_err := parse_weapon_hitbox(hitbox_mapping, allocator)
     if hitbox_err.type != .NONE {
         return {}, hitbox_err
     }
@@ -427,14 +402,14 @@ parse_weapon_projectile :: proc(
         ))
     }
 
-    hitbox_value, has_hitbox := data_loading.get_path(document, "stats", key, "hitbox")
-    if !has_hitbox {
+    hitbox_mapping, hitbox_ok := required_mapping(document, "stats", key, "hitbox")
+    if !hitbox_ok {
         return {}, invalid_format(strings.concatenate(
             {"'stats.", key, ".hitbox' is missing or must be a mapping"},
             allocator,
         ))
     }
-    hitbox, hitbox_err := parse_weapon_hitbox(hitbox_value, allocator)
+    hitbox, hitbox_err := parse_weapon_hitbox(hitbox_mapping, allocator)
     if hitbox_err.type != .NONE {
         return {}, hitbox_err
     }
@@ -449,19 +424,10 @@ parse_weapon_projectile :: proc(
 
 @(private="file")
 parse_weapon_hitbox :: proc(
-    hitbox_value: data_loading.DocumentValue,
+    hitbox_mapping: map[string]data_loading.DocumentValue,
     allocator: runtime.Allocator,
 ) -> (utils.Hitbox, Parse_Error) {
-    hitbox_mapping, is_mapping := hitbox_value.(map[string]data_loading.DocumentValue)
-    if !is_mapping {
-        return {}, invalid_format("hitbox must be a mapping")
-    }
-
-    type_value, has_type := hitbox_mapping["type"]
-    if !has_type {
-        return {}, invalid_format("'hitbox.type' is missing or must be a string")
-    }
-    type_name, type_is_ok := type_value.(string)
+    type_name, type_is_ok := required_string(hitbox_mapping, "type")
     if !type_is_ok {
         return {}, invalid_format("'hitbox.type' is missing or must be a string")
     }
@@ -485,12 +451,8 @@ parse_weapon_hitbox :: proc(
             return {}, invalid_format("'hitbox.height' is missing or must be a number")
         }
 
-        offset_value, has_offset := hitbox_mapping["offset"]
-        if !has_offset {
-            return {}, invalid_format("'hitbox.offset' is missing or must be a two-number sequence")
-        }
-        offset_values, offset_is_sequence := offset_value.([]data_loading.DocumentValue)
-        if !offset_is_sequence || len(offset_values) != 2 {
+        offset_values, offset_ok := required_array(hitbox_mapping, "offset")
+        if !offset_ok || len(offset_values) != 2 {
             return {}, invalid_format("'hitbox.offset' must be a two-number sequence")
         }
 
@@ -558,11 +520,11 @@ parse_weapon_explosion :: proc(
         return {}, invalid_format("'stats.explosion.affects_owner' is missing or must be a boolean")
     }
 
-    hitbox_value, has_hitbox := data_loading.get_path(document, "stats", "explosion", "hitbox")
-    if !has_hitbox {
+    hitbox_mapping, hitbox_ok := required_mapping(document, "stats", "explosion", "hitbox")
+    if !hitbox_ok {
         return {}, invalid_format("'stats.explosion.hitbox' is missing or must be a mapping")
     }
-    hitbox, hitbox_err := parse_weapon_hitbox(hitbox_value, allocator)
+    hitbox, hitbox_err := parse_weapon_hitbox(hitbox_mapping, allocator)
     if hitbox_err.type != .NONE {
         return {}, hitbox_err
     }
