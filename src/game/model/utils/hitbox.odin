@@ -15,21 +15,17 @@ Arc_Hitbox :: struct {
     offset: [2]f64,
 }
 
-hitbox_equals :: proc(a,b : Hitbox) -> bool {
+hitbox_equals :: proc(a, b: Hitbox) -> bool {
     switch av in a {
-        case Circle_Hitbox:
-            bv, ok := b.(Circle_Hitbox)
-            return ok && av.radius == bv.radius
-
-        case Arc_Hitbox:
-            bv, ok := b.(Arc_Hitbox)
-            if !ok {
-                return false
-            }
-
-            return av.height == bv.height && 
-                av.width == bv.width && 
-                av.offset == bv.offset
+    case Circle_Hitbox:
+        bv, ok := b.(Circle_Hitbox)
+        return ok && av.radius == bv.radius
+    case Arc_Hitbox:
+        bv, ok := b.(Arc_Hitbox)
+        return ok &&
+            av.width == bv.width &&
+            av.height == bv.height &&
+            av.offset == bv.offset
     }
     return false
 }
