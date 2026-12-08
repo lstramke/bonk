@@ -275,6 +275,10 @@ parse_weapon_assets :: proc(
 
     clips := make(map[string]string, allocator)
     for name, clip_value in audio_mapping {
+        if _, is_null := clip_value.(data_loading.Null); is_null {
+            continue
+        }
+
         clip_path, is_string := clip_value.(string)
         if !is_string {
             return {}, invalid_format("'assets.audio' clip paths must be strings")
