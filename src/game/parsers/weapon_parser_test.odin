@@ -54,7 +54,7 @@ test_parse_weapon_supported_types :: proc(t: ^testing.T) {
                 hitbox = utils.Arc_Hitbox{
                     width = 60,
                     height = 45,
-                    offset = [2]f32{35, 0},
+                    offset = [2]f64{35, 0},
                 },
             },
         },
@@ -147,7 +147,7 @@ test_parse_weapon_supported_types :: proc(t: ^testing.T) {
         if !testing.expect_value(t, parse_err.type, .NONE) {
             continue
         }
-        testing.expect(t, weapon_equals(weapon, testcase.expected), testcase.name)
+        testing.expect(t, weapons.weapon_equals(weapon, testcase.expected), testcase.name)
     }
 }
 
@@ -556,136 +556,4 @@ weapon_test_expected_common :: proc(mode: weapons.Attack_Mode) -> weapons.Weapon
             },
         },
     }
-}
-
-@(private="file")
-weapon_equals :: proc(a, b: weapons.Weapon) -> bool {
-    switch av in a {
-    case weapons.Melee_Weapon:
-        bv, ok := b.(weapons.Melee_Weapon)
-        return ok &&
-            weapon_common_equals(av.common, bv.common) &&
-            av.range == bv.range &&
-            hitbox_equals(av.hitbox, bv.hitbox)
-    case weapons.Ranged_Weapon:
-        bv, ok := b.(weapons.Ranged_Weapon)
-        return ok &&
-            weapon_common_equals(av.common, bv.common) &&
-            av.range == bv.range &&
-            projectile_equals(av.projectile, bv.projectile)
-    case weapons.Explosive_Weapon:
-        bv, ok := b.(weapons.Explosive_Weapon)
-        return ok &&
-            weapon_common_equals(av.common, bv.common) &&
-            av.range == bv.range &&
-            projectile_equals(av.delivery, bv.delivery) &&
-            explosion_equals(av.explosion, bv.explosion)
-    }
-    return false
-}
-
-@(private="file")
-weapon_common_equals :: proc(a, b: weapons.Weapon_Common) -> bool {
-    if a.id != b.id ||
-        a.display_name != b.display_name ||
-        a.description != b.description ||
-        a.attack != b.attack ||
-        len(a.damage) != len(b.damage) {
-        return false
-    }
-    for damage_type, amount in a.damage {
-        other_amount, exists := b.damage[damage_type]
-        if !exists || amount != other_amount {
-            return false
-        }
-    }
-    return assets_equals(a.assets, b.assets)
-}
-
-@(private="file")
-assets_equals :: proc(a, b: utils.Assets) -> bool {
-    return visual_equals(a.visual, b.visual) && audio_equals(a.audio, b.audio)
-}
-
-@(private="file")
-visual_equals :: proc(a, b: utils.Visual) -> bool {
-    switch av in a {
-    case utils.Sprite:
-        bv, ok := b.(utils.Sprite)
-        return ok && av.path == bv.path
-    case utils.Spritesheet:
-        bv, ok := b.(utils.Spritesheet)
-        if !ok || av.path != bv.path || len(av.animations) != len(bv.animations) {
-            return false
-        }
-        for name, animation in av.animations {
-            other_animation, exists := bv.animations[name]
-            if !exists || !animation_equals(animation, other_animation) {
-                return false
-            }
-        }
-        return true
-    }
-    return false
-}
-
-@(private="file")
-animation_equals :: proc(a, b: utils.Animation) -> bool {
-    if a.fps != b.fps || len(a.frames) != len(b.frames) {
-        return false
-    }
-    for i in 0..<len(a.frames) {
-        if a.frames[i] != b.frames[i] {
-            return false
-        }
-    }
-    return true
-}
-
-@(private="file")
-audio_equals :: proc(a, b: utils.Audio) -> bool {
-    if len(a.clips) != len(b.clips) {
-        return false
-    }
-    for name, path in a.clips {
-        other_path, exists := b.clips[name]
-        if !exists || path != other_path {
-            return false
-        }
-    }
-    return true
-}
-
-@(private="file")
-projectile_equals :: proc(a, b: utils.Projectile) -> bool {
-    return a.speed == b.speed &&
-        a.lifetime == b.lifetime &&
-        a.trajectory == b.trajectory &&
-        hitbox_equals(a.hitbox, b.hitbox)
-}
-
-@(private="file")
-explosion_equals :: proc(a, b: utils.Explosion) -> bool {
-    return a.trigger == b.trigger &&
-        a.timer == b.timer &&
-        a.mode == b.mode &&
-        hitbox_equals(a.hitbox, b.hitbox) &&
-        a.effect == b.effect &&
-        a.affects_owner == b.affects_owner
-}
-
-@(private="file")
-hitbox_equals :: proc(a, b: utils.Hitbox) -> bool {
-    switch av in a {
-    case utils.Circle_Hitbox:
-        bv, ok := b.(utils.Circle_Hitbox)
-        return ok && av.radius == bv.radius
-    case utils.Arc_Hitbox:
-        bv, ok := b.(utils.Arc_Hitbox)
-        return ok &&
-            av.width == bv.width &&
-            av.height == bv.height &&
-            av.offset == bv.offset
-    }
-    return false
 }

@@ -109,13 +109,8 @@ parse_weapon_damage :: proc(
             return {}, invalid_format("'damage_type' entries must be strings")
         }
 
-        damage_type: utils.Damage_Type
-        switch damage_type_name {
-        case "physical":
-            damage_type = .PHYSICAL
-        case "magic":
-            damage_type = .MAGIC
-        case:
+        damage_type, valid_damage_type := utils.damage_type_from_string(damage_type_name)
+        if !valid_damage_type {
             return {}, invalid_format(strings.concatenate(
                 {"unsupported damage type: ", damage_type_name},
                 allocator,
@@ -138,13 +133,8 @@ parse_weapon_damage :: proc(
 
     damage := make(map[utils.Damage_Type]f64, allocator)
     for damage_type_name, _ in damage_mapping {
-        damage_type: utils.Damage_Type
-        switch damage_type_name {
-        case "physical":
-            damage_type = .PHYSICAL
-        case "magic":
-            damage_type = .MAGIC
-        case:
+        damage_type, valid_damage_type := utils.damage_type_from_string(damage_type_name)
+        if !valid_damage_type {
             return {}, invalid_format(strings.concatenate(
                 {"unsupported damage type in 'stats.damage': ", damage_type_name},
                 allocator,
@@ -259,7 +249,7 @@ parse_weapon_assets :: proc(
             frames[i] = int(frame)
         }
 
-        fps: f32
+        fps: f64
         _, has_fps := animation_mapping["fps"]
         if has_fps {
             fps_number, fps_is_integer := required_i64(animation_mapping, "fps")
@@ -269,7 +259,7 @@ parse_weapon_assets :: proc(
                     allocator,
                 ))
             }
-            fps = f32(fps_number)
+            fps = f64(fps_number)
         }
 
         animations[strings.clone(name, allocator)] = utils.Animation{
@@ -424,8 +414,8 @@ parse_weapon_projectile :: proc(
     }
 
     return utils.Projectile{
-        speed = f32(speed),
-        lifetime = f32(lifetime),
+        speed = speed,
+        lifetime = lifetime,
         trajectory = trajectory,
         hitbox = hitbox,
     }, {}
@@ -447,7 +437,7 @@ parse_weapon_hitbox :: proc(
         if !radius_is_f64 {
             return {}, invalid_format("'hitbox.radius' is missing or must be a number")
         }
-        return utils.Circle_Hitbox{radius = f32(radius)}, {}
+        return utils.Circle_Hitbox{radius = radius}, {}
 
     case "arc":
         width, width_is_f64 := required_f64(hitbox_mapping, "width")
@@ -465,18 +455,18 @@ parse_weapon_hitbox :: proc(
             return {}, invalid_format("'hitbox.offset' must be a two-number sequence")
         }
 
-        offset: [2]f32
+        offset: [2]f64
         for i in 0..<2 {
             offset_value_number, is_f64 := offset_values[i].(f64)
             if !is_f64 {
                 return {}, invalid_format("'hitbox.offset' must be a two-number sequence")
             }
-            offset[i] = f32(offset_value_number)
+            offset[i] = offset_value_number
         }
 
         return utils.Arc_Hitbox{
-            width = f32(width),
-            height = f32(height),
+            width = width,
+            height = height,
             offset = offset,
         }, {}
 
@@ -535,7 +525,7 @@ parse_weapon_explosion :: proc(
 
     return utils.Explosion{
         trigger = .TIMER,
-        timer = f32(timer),
+        timer = timer,
         mode = .INSTANT,
         hitbox = hitbox,
         effect = .DAMAGE,

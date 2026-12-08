@@ -6,11 +6,26 @@ Hitbox :: union {
 }
 
 Circle_Hitbox :: struct {
-    radius: f32,
+    radius: f64,
 }
 
 Arc_Hitbox :: struct {
-    width: f32,
-    height: f32,
-    offset: [2]f32,
+    width: f64,
+    height: f64,
+    offset: [2]f64,
+}
+
+hitbox_equals :: proc(a, b: Hitbox) -> bool {
+    switch av in a {
+    case Circle_Hitbox:
+        bv, ok := b.(Circle_Hitbox)
+        return ok && av.radius == bv.radius
+    case Arc_Hitbox:
+        bv, ok := b.(Arc_Hitbox)
+        return ok &&
+            av.width == bv.width &&
+            av.height == bv.height &&
+            av.offset == bv.offset
+    }
+    return false
 }
