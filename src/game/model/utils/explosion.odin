@@ -2,7 +2,7 @@ package utils
 
 Explosion :: struct {
     trigger: Explosion_Trigger,
-    timer: f32,
+    timer: f64,
     mode: Explosion_Mode,
     hitbox: Hitbox,
     effect: Explosion_Effect,

@@ -20,12 +20,12 @@ parse_effect :: proc(
 
     id, id_is_ok := required_string(document, "id")
     if !id_is_ok {
-        return {}, invalid_effect("field 'id' is missing or must be a string")
+        return {}, invalid_format("field 'id' is missing or must be a string")
     }
 
     effect_type, effect_type_is_ok := required_string(document, "type")
     if !effect_type_is_ok {
-        return {}, invalid_effect("field 'type' is missing or must be a string")
+        return {}, invalid_format("field 'type' is missing or must be a string")
     }
 
     assets, assets_err := parse_effect_assets(document, allocator)
@@ -46,7 +46,7 @@ parse_effect :: proc(
         case "speed_modifier":
             effect, parse_err = parse_speed_modifier(document, commons)
         case:
-            return {}, invalid_effect(strings.concatenate({"unsupported effect type: ", effect_type}, allocator))
+            return {}, invalid_format(strings.concatenate({"unsupported effect type: ", effect_type}, allocator))
     }
 
     if parse_err.type != .NONE {
@@ -58,11 +58,6 @@ parse_effect :: proc(
 }
 
 @(private="file")
-invalid_effect :: proc(message: string) -> Parse_Error {
-    return Parse_Error{type = .INVALID_FORMAT, message = message}
-}
-
-@(private="file")
 parse_effect_assets :: proc(
     document: ^data_loading.Document,
     allocator: runtime.Allocator,
@@ -71,7 +66,7 @@ parse_effect_assets :: proc(
 
     sprite, sprite_is_ok := required_string(document, base_mapping, "status_sprite")
     if !sprite_is_ok {
-        return {}, invalid_effect("asset 'status_sprite' is missing or must be a string")
+        return {}, invalid_format("asset 'status_sprite' is missing or must be a string")
     }
 
     clips := make(map[string]string, allocator)
@@ -85,7 +80,7 @@ parse_effect_assets :: proc(
 
                 clip, is_string := clip_value.(string)
                 if !is_string {
-                    return {}, invalid_effect("audio clip paths must be strings or null")
+                    return {}, invalid_format("audio clip paths must be strings or null")
                 }
 
                 clips[strings.clone(name, allocator)] = strings.clone(clip, allocator)
@@ -93,7 +88,7 @@ parse_effect_assets :: proc(
         } else {
             _, is_null := audio_value.(data_loading.Null)
             if !is_null {
-                return {}, invalid_effect("asset 'audio' must be a mapping or null")
+                return {}, invalid_format("asset 'audio' must be a mapping or null")
             }
         }
     }
@@ -116,7 +111,7 @@ parse_heal :: proc(
     amount_per_tick, has_amount_per_tick := required_f64(document, base_mapping, "amount_per_tick")
 
     if has_amount && has_amount_per_tick {
-        return {}, invalid_effect(
+        return {}, invalid_format(
             "heal defaults must contain exactly one of 'amount' or 'amount_per_tick'",
         )
     }
@@ -130,7 +125,7 @@ parse_heal :: proc(
 
     duration, duration_is_ok := required_f64(document, base_mapping, "duration")
     if !duration_is_ok {
-        return {}, invalid_effect(
+        return {}, invalid_format(
             "heal-over-time 'duration' is missing or must be an integer",
         )
     }
@@ -150,12 +145,12 @@ parse_speed_modifier :: proc(
     base_mapping :: "defaults"
     multiplier, multiplier_is_ok := required_f64(document, base_mapping, "multiplier")
     if !multiplier_is_ok {
-        return {}, invalid_effect("speed modifier 'multiplier' is missing or must be a number")
+        return {}, invalid_format("speed modifier 'multiplier' is missing or must be a number")
     }
 
     duration, duration_is_ok := required_f64(document, base_mapping, "duration")
     if !duration_is_ok {
-        return {}, invalid_effect("speed modifier 'duration' is missing or must be a number")
+        return {}, invalid_format("speed modifier 'duration' is missing or must be a number")
     }
 
     return effects.Speed_Modifier{
