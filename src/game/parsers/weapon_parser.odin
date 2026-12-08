@@ -69,11 +69,11 @@ parse_weapon :: proc(
 
     switch weapon_type {
     case "melee":
-        weapon, parse_err = parse_melee_weapon(document, commons, f32(weapon_range), allocator)
+        weapon, parse_err = parse_melee_weapon(document, commons, weapon_range, allocator)
     case "range":
-        weapon, parse_err = parse_ranged_weapon(document, commons, f32(weapon_range), allocator)
+        weapon, parse_err = parse_ranged_weapon(document, commons, weapon_range, allocator)
     case "explosive":
-        weapon, parse_err = parse_explosive_weapon(document, commons, f32(weapon_range), allocator)
+        weapon, parse_err = parse_explosive_weapon(document, commons, weapon_range, allocator)
     case:
         return {}, invalid_format(strings.concatenate(
             {"unsupported weapon type: ", weapon_type},
@@ -196,11 +196,11 @@ parse_weapon_attack :: proc(
     if !use_time_is_ok {
         return {}, invalid_format("'stats.attack.use_time' is missing or must be a number")
     }
-
+    
     return weapons.Attack{
         mode = mode,
-        cooldown = f32(cooldown),
-        use_time = f32(use_time),
+        cooldown = cooldown,
+        use_time = use_time,
     }, {}
 }
 
@@ -299,7 +299,7 @@ parse_weapon_assets :: proc(
 parse_melee_weapon :: proc(
     document: ^data_loading.Document,
     commons: weapons.Weapon_Common,
-    range: f32,
+    range: f64,
     allocator: runtime.Allocator,
 ) -> (weapons.Weapon, Parse_Error) {
     hitbox_mapping, hitbox_ok := required_mapping(document, "stats", "hitbox")
@@ -322,7 +322,7 @@ parse_melee_weapon :: proc(
 parse_ranged_weapon :: proc(
     document: ^data_loading.Document,
     commons: weapons.Weapon_Common,
-    range: f32,
+    range: f64,
     allocator: runtime.Allocator,
 ) -> (weapons.Weapon, Parse_Error) {
     projectile_mapping, projectile_ok := required_mapping(document, "stats", "projectile")
@@ -345,7 +345,7 @@ parse_ranged_weapon :: proc(
 parse_explosive_weapon :: proc(
     document: ^data_loading.Document,
     commons: weapons.Weapon_Common,
-    range: f32,
+    range: f64,
     allocator: runtime.Allocator,
 ) -> (weapons.Weapon, Parse_Error) {
     delivery_mapping, delivery_ok := required_mapping(document, "stats", "delivery")
