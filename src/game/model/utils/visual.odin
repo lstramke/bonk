@@ -24,13 +24,16 @@ visual_equals :: proc(a, b: Visual) -> bool {
         if !ok || av.path != bv.path || len(av.animations) != len(bv.animations) {
             return false
         }
-        for name, animation in av.animations {
-            other_animation, exists := bv.animations[name]
-            if !exists || !animation_equals(animation, other_animation) {
+
+        for key, animation in av.animations {
+            other, ok := bv.animations[key]
+            if !ok || !animation_equals(animation, other) {
                 return false
             }
         }
+
         return true
     }
+
     return false
 }

@@ -8,11 +8,13 @@ audio_equals :: proc(a, b: Audio) -> bool {
     if len(a.clips) != len(b.clips) {
         return false
     }
-    for name, path in a.clips {
-        other_path, exists := b.clips[name]
-        if !exists || path != other_path {
+
+    for key, value in a.clips {
+        other, ok := b.clips[key]
+        if !ok || value != other {
             return false
         }
     }
+
     return true
 }

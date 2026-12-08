@@ -2,7 +2,7 @@ id: instant_heal
 type: heal
 
 defaults:
-  amount: 25
+  amount: 25.0
 
 assets:
   status_sprite: sprites/items/effects/heal_effect_sheet.png
