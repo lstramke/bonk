@@ -5,6 +5,6 @@ import "../utils"
 Ranged_Weapon :: struct {
     using common: Weapon_Common,
 
-    range: f32,
+    range: f64,
     projectile: utils.Projectile,
 }

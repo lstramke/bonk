@@ -5,6 +5,6 @@ import "../utils"
 Melee_Weapon :: struct {
     using common: Weapon_Common,
 
-    range: f32,
+    range: f64,
     hitbox: utils.Hitbox,
 }
