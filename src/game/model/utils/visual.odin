@@ -19,6 +19,7 @@ visual_equals :: proc(a, b: Visual) -> bool {
     case Sprite:
         bv, ok := b.(Sprite)
         return ok && av.path == bv.path
+
     case Spritesheet:
         bv, ok := b.(Spritesheet)
         if !ok || av.path != bv.path || len(av.animations) != len(bv.animations) {
