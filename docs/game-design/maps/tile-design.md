@@ -58,6 +58,6 @@ Es kann ein extra sprite dafür hinterlegt werden.
 
 Der optionale `cooldown` definiert die Zeit in Sekunden, die nach einer erfolgreichen Ausführung vergehen muss, bevor dasselbe Event erneut ausgelöst werden kann.
 
-Ohne `cooldown` kann das Event bei jedem gültigen Trigger ausgelöst werden. Ein Cooldown von `0` entspricht keinem Cooldown.
+Ein Cooldown von `0` entspricht keinem Cooldown.
 
 Die Auswahl des Items aus dem globalen Item-Pool sowie die Ausführung und Verwaltung der Events werden durch die Game-Engine implementiert.
