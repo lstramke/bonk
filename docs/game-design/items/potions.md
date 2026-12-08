@@ -40,7 +40,7 @@ stats:
   effects:
     - id: heal
       overrides:
-        amount: 40
+        amount: 40.0
 
 assets:
   spritesheet: sprites/items/potions/healing_potion_sheet.png
@@ -63,13 +63,16 @@ type: throw
 stats:
   use_time: 0.3
   target: area
+  area: # gefordert von target: area
+    type: circle
+    radius: 60.0
 
   projectile:
-    speed: 450
+    speed: 450.0
     lifetime: 1.5
     hitbox:
       type: circle
-      radius: 8
+      radius: 8.0
     trajectory: ballistic
 
   effects:
@@ -77,9 +80,6 @@ stats:
       overrides:
         multiplier: 0.5
         duration: 4.0
-      area:
-        type: circle
-        radius: 60
 
 assets:
   spritesheet: sprites/items/potions/slow_flask_sheet.png
@@ -98,8 +98,9 @@ assets:
 ## Potion Stats and Runtime State
 
 `stats.use_time` definiert die Aktivierungsdauer. `stats.target` legt das Zielmodell fest, beispielsweise `self`, `target` oder `area`.
+Bei `stats.target` = `area` ist ein area Key mit der Definition einer Hitbox notwendig.
 
-`stats.effects` enthält eine Liste von Effekt-Referenzen. Jeder Eintrag benötigt eine `id`, die auf eine Definition in `assets/effects/` verweist. Optionale `overrides` überschreiben die konfigurierbaren Standardwerte des Effekts. Eine optionale `area` definiert den Wirkungsbereich für diese Verwendung.
+`stats.effects` enthält eine Liste von Effekt-Referenzen. Jeder Eintrag benötigt eine `id`, die auf eine Definition in `assets/effects/` verweist. Optionale `overrides` überschreiben die konfigurierbaren Standardwerte des Effekts. 
 
 Bei `type: throw` ist `stats.projectile` erforderlich:
 

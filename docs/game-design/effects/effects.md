@@ -31,7 +31,7 @@ Effekte definieren ihre Wirkungsart, Standardwerte und optional zugehörige Asse
 
 ```yaml
 id: slow
-type: movement_speed
+type: speed_modifier
 
 defaults:
   multiplier: 0.5
@@ -51,7 +51,7 @@ id: poison
 type: poison
 
 defaults:
-  damage: 5
+  damage: 5.0
   damage_type: magic
   duration: 6.0
   tick_interval: 1.0
@@ -65,7 +65,7 @@ assets:
 
 Bei `poison` beschreibt `damage` den Schaden pro Tick. `tick_interval` bestimmt den Abstand zwischen den einzelnen Schadensanwendungen.
 
-Bei einer `duration` von `6.0` Sekunden und einem `tick_interval` von `1.0` Sekunden wird der Schaden beispielsweise sechs Mal angewendet. Mit `damage: 5` entstehen dadurch insgesamt 30 Schaden, sofern jeder Tick erfolgreich angewendet wird.
+Bei einer `duration` von `6.0` Sekunden und einem `tick_interval` von `1.0` Sekunden wird der Schaden beispielsweise sechs Mal angewendet. Mit `damage: 5.0` entstehen dadurch insgesamt 30 Schaden, sofern jeder Tick erfolgreich angewendet wird.
 
 `damage_type` bestimmt die Schadensart des periodischen Schadens. Im Beispiel ist der Giftschaden zunächst `magic`.
 
@@ -74,7 +74,7 @@ Bei einer `duration` von `6.0` Sekunden und einem `tick_interval` von `1.0` Seku
 Eine Effektdefinition enthält:
 
 * `id`: Eindeutige ID des Effekts.
-* `type`: Art der Wirkung, beispielsweise `heal`, `armor`, `movement_speed`, `damage_modifier` oder `poison`.
+* `type`: Art der Wirkung, beispielsweise `heal`, `armor`, `speed_modifier`, `damage_modifier` oder `poison`.
 * `defaults`: Standardwerte für konfigurierbare Parameter wie `amount`, `damage`, `multiplier`, `duration` und `tick_interval`.
 * `assets`: Optionale visuelle und akustische Ressourcen.
 
@@ -96,7 +96,7 @@ Beispiel für eine Effekt-Referenz in einem Item:
 effects:
   - id: poison
     overrides:
-      damage: 8
+      damage: 8.0
       duration: 10.0
       tick_interval: 0.5
 ```
@@ -117,7 +117,7 @@ Der Effekt kann dadurch in unterschiedlichen Spielsystemen mit verschiedenen St�
 * `duration`: Dauer des Effekts.
 * `damage_types`: Optional betroffene Schadensarten.
 
-### `movement_speed`
+### `speed_modifier`
 
 * `multiplier`: Multiplikator auf die normale Bewegungsgeschwindigkeit.
 * `duration`: Dauer des Effekts.
