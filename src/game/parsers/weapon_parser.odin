@@ -248,19 +248,14 @@ parse_weapon_assets :: proc(
             }
             frames[i] = int(frame)
         }
-
-        fps: f64
-        _, has_fps := animation_mapping["fps"]
-        if has_fps {
-            fps_number, fps_is_integer := required_i64(animation_mapping, "fps")
-            if !fps_is_integer {
-                return {}, invalid_format(strings.concatenate(
-                    {"animation '", name, "' fps must be an integer"},
-                    allocator,
-                ))
-            }
-            fps = f64(fps_number)
-        }
+        
+        fps, fps_is_integer := required_i64(animation_mapping, "fps")
+        if !fps_is_integer {
+            return {}, invalid_format(strings.concatenate(
+                {"animation '", name, "' fps must be an integer"},
+                allocator,
+            ))
+        }        
 
         animations[strings.clone(name, allocator)] = utils.Animation{
             frames = frames,
