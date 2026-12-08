@@ -331,7 +331,11 @@ parse_ranged_weapon :: proc(
     range: f32,
     allocator: runtime.Allocator,
 ) -> (weapons.Weapon, Parse_Error) {
-    projectile, projectile_err := parse_weapon_projectile(document, "projectile", allocator)
+    projectile_mapping, projectile_ok := required_mapping(document, "stats", "projectile")
+    if !projectile_ok {
+        return {}, invalid_format("'stats.projectile' is missing or must be a mapping")
+    }
+    projectile, projectile_err := parse_weapon_projectile(projectile_mapping, allocator)
     if projectile_err.type != .NONE {
         return {}, projectile_err
     }
@@ -350,12 +354,21 @@ parse_explosive_weapon :: proc(
     range: f32,
     allocator: runtime.Allocator,
 ) -> (weapons.Weapon, Parse_Error) {
-    delivery, delivery_err := parse_weapon_projectile(document, "delivery", allocator)
+    delivery_mapping, delivery_ok := required_mapping(document, "stats", "delivery")
+    if !delivery_ok {
+        return {}, invalid_format("'stats.delivery' is missing or must be a mapping")
+    }
+    delivery, delivery_err := parse_weapon_projectile(delivery_mapping, allocator)
     if delivery_err.type != .NONE {
         return {}, delivery_err
     }
 
-    explosion, explosion_err := parse_weapon_explosion(document, allocator)
+    explosion_mapping, explosion_ok := required_mapping(document, "stats", "explosion")
+    if !explosion_ok {
+        return {}, invalid_format("'stats.explosion' is missing or must be a mapping")
+    }
+
+    explosion, explosion_err := parse_weapon_explosion(explosion_mapping, allocator)
     if explosion_err.type != .NONE {
         return {}, explosion_err
     }
@@ -370,21 +383,20 @@ parse_explosive_weapon :: proc(
 
 @(private="file")
 parse_weapon_projectile :: proc(
-    document: ^data_loading.Document,
-    key: string,
+    projectile_mapping: map[string]data_loading.DocumentValue,
     allocator: runtime.Allocator,
 ) -> (utils.Projectile, Parse_Error) {
-    speed, speed_is_ok := required_f64(document, "stats", key, "speed")
+    speed, speed_is_ok := required_f64(projectile_mapping, "speed")
     if !speed_is_ok {
         return {}, invalid_format("'speed' is missing or must be a number")
     }
 
-    lifetime, lifetime_is_ok := required_f64(document, "stats", key, "lifetime")
+    lifetime, lifetime_is_ok := required_f64(projectile_mapping, "lifetime")
     if !lifetime_is_ok {
         return {}, invalid_format("'lifetime' is missing or must be a number")
     }
 
-    trajectory_name, trajectory_is_ok := required_string(document, "stats", key, "trajectory")
+    trajectory_name, trajectory_is_ok := required_string(projectile_mapping, "trajectory")
     if !trajectory_is_ok {
         return {}, invalid_format("'trajectory' is missing or must be a string")
     }
@@ -402,12 +414,9 @@ parse_weapon_projectile :: proc(
         ))
     }
 
-    hitbox_mapping, hitbox_ok := required_mapping(document, "stats", key, "hitbox")
+    hitbox_mapping, hitbox_ok := required_mapping(projectile_mapping, "hitbox")
     if !hitbox_ok {
-        return {}, invalid_format(strings.concatenate(
-            {"'stats.", key, ".hitbox' is missing or must be a mapping"},
-            allocator,
-        ))
+        return {}, invalid_format("'hitbox' is missing or must be a mapping")
     }
     hitbox, hitbox_err := parse_weapon_hitbox(hitbox_mapping, allocator)
     if hitbox_err.type != .NONE {
@@ -481,10 +490,10 @@ parse_weapon_hitbox :: proc(
 
 @(private="file")
 parse_weapon_explosion :: proc(
-    document: ^data_loading.Document,
+    explosion_mapping: map[string]data_loading.DocumentValue,
     allocator: runtime.Allocator,
 ) -> (utils.Explosion, Parse_Error) {
-    trigger_name, trigger_is_ok := required_string(document, "stats", "explosion", "trigger")
+    trigger_name, trigger_is_ok := required_string(explosion_mapping, "trigger")
     if !trigger_is_ok {
         return {}, invalid_format("'stats.explosion.trigger' is missing or must be a string")
     }
@@ -495,32 +504,27 @@ parse_weapon_explosion :: proc(
         ))
     }
 
-    timer, timer_is_ok := required_f64(document, "stats", "explosion", "timer")
+    timer, timer_is_ok := required_f64(explosion_mapping, "timer")
     if !timer_is_ok {
         return {}, invalid_format("'stats.explosion.timer' is missing or must be a number")
     }
 
-    mode_name, mode_is_ok := required_string(document, "stats", "explosion", "mode")
+    mode_name, mode_is_ok := required_string(explosion_mapping, "mode")
     if !mode_is_ok || mode_name != "instant" {
         return {}, invalid_format("'stats.explosion.mode' must be 'instant'")
     }
 
-    effect_name, effect_is_ok := required_string(document, "stats", "explosion", "effect")
+    effect_name, effect_is_ok := required_string(explosion_mapping, "effect")
     if !effect_is_ok || effect_name != "damage" {
         return {}, invalid_format("'stats.explosion.effect' must be 'damage'")
     }
 
-    affects_owner, affects_owner_is_ok := required_bool(
-        document,
-        "stats",
-        "explosion",
-        "affects_owner",
-    )
+    affects_owner, affects_owner_is_ok := required_bool(explosion_mapping, "affects_owner")
     if !affects_owner_is_ok {
         return {}, invalid_format("'stats.explosion.affects_owner' is missing or must be a boolean")
     }
 
-    hitbox_mapping, hitbox_ok := required_mapping(document, "stats", "explosion", "hitbox")
+    hitbox_mapping, hitbox_ok := required_mapping(explosion_mapping, "hitbox")
     if !hitbox_ok {
         return {}, invalid_format("'stats.explosion.hitbox' is missing or must be a mapping")
     }
