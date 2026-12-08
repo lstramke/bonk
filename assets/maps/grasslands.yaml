@@ -10,10 +10,10 @@ music: null
 
 tile_mapping:
   0: null
-  1: data/tiles/grass_block_basic.yaml
-  2: data/tiles/dirt_block_basic.yaml
-  3: data/tiles/stone_block_basic.yaml
-  4: data/tiles/lootbox_block.yaml
+  1: grass_block_basic
+  2: dirt_block_basic
+  3: stone_block_basic
+  4: lootbox
 
 layers:
   - id: terrain

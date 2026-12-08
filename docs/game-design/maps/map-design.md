@@ -11,14 +11,14 @@ Jede Map enthält folgende Metadaten:
 * `description`: Beschreibung der Map.
 * `tile_size`: Größe eines Tiles in Weltkoordinaten.
 * `background`: Pfad zum Hintergrund-Sprite.
-* `tile_mapping`: Zuordnung numerischer Tile-IDs zu Tile-Assets.
+* `tile_mapping`: Zuordnung map-lokaler numerischer IDs zu globalen Tile-IDs.
 * `layers`: Definition der Tile-Layer.
 * `spawn_points`: Definition möglicher Spawnpositionen.
 * `events`: Map-spezifische Events.
 
 YAML wird für die lesbare Map-Definition und deren Metadaten verwendet.
 
-Die Tile-Layer werden zunächst ebenfalls als zweidimensionale Zahlenlisten in YAML dargestellt. Dadurch bleibt das Format einfach und kann direkt mit den vorhandenen Asset-Pfaden verwendet werden.
+Die Tile-Layer werden zunächst ebenfalls als zweidimensionale Zahlenlisten in YAML dargestellt. Die Zahlen verweisen auf Einträge in `tile_mapping`, das die map-lokalen IDs den globalen Tile-IDs zuordnet.
 
 Da Maps große Raster mit mehreren Tausend Tile-Positionen enthalten können, soll die Tile-Anordnung nicht dauerhaft manuell gepflegt werden müssen.
 
@@ -43,9 +43,9 @@ music: music/arena_01.ogg
 
 tile_mapping:
   0: null
-  1: data/tiles/grass_block.yaml
-  2: data/tiles/stone_block.yaml
-  3: data/tiles/lootbox_block.yaml
+  1: grass_block_basic
+  2: stone_block_basic
+  3: lootbox
 
 layers:
   - id: terrain
@@ -74,23 +74,24 @@ Map-Assets werden zentral unter `assets/` organisiert.
 * `assets/sprites/items/`: Sprites für Items.
 * `assets/music/`: Musik.
 
-Maps referenzieren Assets über ihre relativen Asset-Pfade. Sprite-Dateien werden nicht in Map-Dateien eingebettet oder dupliziert.
+Hintergrund- und Musikdateien werden über ihre relativen Asset-Pfade referenziert. Tile-Definitionen werden in `tile_mapping` über ihre Tile-ID referenziert. Sprite-Dateien werden nicht in Map-Dateien eingebettet oder dupliziert.
 
 Der Hintergrund ist eine eigenständige visuelle Ebene. Die eigentliche Spielfläche wird durch die Tile-Layer definiert und vor dem Hintergrund dargestellt.
 
 ## Tile Mapping
 
-Das `tile_mapping` ordnet numerischen IDs den jeweiligen Tile-Definitionen zu. Die Definitionen werden als YAML-Dateien zentral unter `assets/data/tiles/` gespeichert.
+Das `tile_mapping` ordnet map-lokalen numerischen IDs den globalen IDs der Tile-Definitionen zu. Die IDs entsprechen dem Feld `id` in den Tile-YAML-Dateien, die zentral unter `assets/data/tiles/` gespeichert werden.
 Das Format der Tile-YAMLs ist in [tile-design.md](tile-design.md) definiert.
+Beim Start werden die Tile-Definitionen geladen und anhand ihrer globalen IDs in einer Registry abgelegt. Der Map-Lader löst die IDs aus `tile_mapping` über diese Registry auf.
 
 Beispiel:
 
 ```yaml
 tile_mapping:
   0: null
-  1: data/tiles/grass_block.yaml
-  2: data/tiles/stone_block.yaml
-  3: data/tiles/lootbox_block.yaml
+  1: grass_block_basic
+  2: stone_block_basic
+  3: lootbox
 ```
 
 Die Bedeutung der IDs ist damit zum Beispiel:
@@ -100,11 +101,11 @@ Die Bedeutung der IDs ist damit zum Beispiel:
 * `2`: Steinblock.
 * `3`: Lootbox-Block.
 
-Die numerischen IDs werden innerhalb der Map verwendet, um die Tile-Layer kompakt darzustellen. Alle anderen IDs verweisen auf die jeweilige YAML-Definition des Tile-Typs.
+Die numerischen IDs werden innerhalb der Map verwendet, um die Tile-Layer kompakt darzustellen. Die Werte in `tile_mapping` sind globale Tile-IDs. Beim Laden der Map werden diese IDs über die Tile-Registry auf die Tile-Definitionen aufgelöst.
 
 Die Tile-Definition enthält die visuellen Referenzen und Gameplay-Eigenschaften des Tiles, beispielsweise den Sprite-Pfad, das Kollisionsverhalten, die Zerstörbarkeit und mögliche Interaktionen.
 
-Die IDs müssen innerhalb einer Map eindeutig sein. Die konkrete Zuordnung darf zwischen unterschiedlichen Maps variieren.
+Die numerischen IDs müssen innerhalb einer Map eindeutig sein. Die konkrete Zuordnung darf zwischen unterschiedlichen Maps variieren. Die globalen Tile-IDs müssen eindeutig sein und mit den IDs der Tile-Definitionen übereinstimmen.
 
 Tile-Definitionen können dadurch in mehreren Maps wiederverwendet werden, ohne ihre Eigenschaften oder Sprite-Pfade in jeder Map erneut definieren zu müssen.
 
@@ -127,7 +128,7 @@ Die Tile-Layer definieren die tatsächliche Spielfläche. Der Hintergrund ist da
 
 ## Tile Assets
 
-Tile-Sprites werden zentral unter `assets/sprites/tiles/` gespeichert und von Maps referenziert.
+Tile-Sprites werden zentral unter `assets/sprites/tiles/` gespeichert und von Tile-Definitionen referenziert. Maps verweisen indirekt über ihre Tile-IDs auf diese Sprites.
 
 Ein Sprite beschreibt die visuelle Darstellung eines Tiles. Es legt nicht automatisch dessen Gameplay-Verhalten fest.
 
