@@ -5,3 +5,5 @@ sprite: sprites/tiles/dirt_block_basic.png
 
 destructible: true
 walkable: true
+
+events: null
