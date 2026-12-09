@@ -133,5 +133,15 @@ main :: proc() {
     //fmt.println(registry.get_potion(&potion_registry, "healing_potion"))
     //fmt.println(registry.get_effect(&effect_regsitry, "instant_heal"))
 
+    tile_document, tile_doc_e := data_loading.load(&loader, "data/tiles/lootbox.yaml", document_allocator)
+    tile, tile_err := parsers.parse_tile(&tile_document, definition_allocator)
+    vmem.arena_free_all(&document_arena)
+
+    tile_registry := registry.create_tile_registry(definition_allocator)
+
+    registry.register_tile(&tile_registry, &tile)
+
+    fmt.println(registry.get_tile(&tile_registry, "lootbox"))
+
     vmem.arena_free_all(&definition_arena)
 }

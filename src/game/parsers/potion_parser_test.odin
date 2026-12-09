@@ -11,6 +11,7 @@ import "../model/effects"
 import "../model/utils"
 import "../registry"
 
+@(private)
 Potion_Testcase :: struct {
     description: string,
     document: ^data_loading.Document,

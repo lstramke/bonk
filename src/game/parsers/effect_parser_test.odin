@@ -8,6 +8,7 @@ import "../../data_loading"
 import "../model/effects"
 import "../model/utils"
 
+@(private)
 Effect_Testcase :: struct {
     description: string,
     document: ^data_loading.Document,
