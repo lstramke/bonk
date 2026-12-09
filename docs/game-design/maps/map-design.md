@@ -18,7 +18,7 @@ Jede Map enthält folgende Metadaten:
 
 YAML wird für die lesbare Map-Definition und deren Metadaten verwendet.
 
-Die Tile-Layer werden zunächst ebenfalls als zweidimensionale Zahlenlisten in YAML dargestellt. Die Zahlen verweisen auf Einträge in `tile_mapping`, das die map-lokalen IDs den globalen Tile-IDs zuordnet.
+Die Tile-Layer werden in YAML als zweidimensionale Zahlenlisten dargestellt. Die Zahlen verweisen auf Einträge in `tile_mapping`, das die map-lokalen IDs den globalen Tile-IDs zuordnet. YAML-Zahlen werden beim Laden direkt als numerische Werte eingelesen.
 
 Da Maps große Raster mit mehreren Tausend Tile-Positionen enthalten können, soll die Tile-Anordnung nicht dauerhaft manuell gepflegt werden müssen.
 
@@ -52,8 +52,14 @@ layers:
     tiles:
       - [0, 0, 0, 0, 0, 0]
       - [0, 1, 1, 1, 0, 0]
-      - [1, 1, 3, 1, 2, 2]
+      - [1, 1, 0, 1, 2, 2]
       - [2, 2, 2, 2, 2, 2]
+  - id: interactives
+    tiles:
+      - [0, 0, 0, 0, 0, 0]
+      - [0, 0, 0, 0, 0, 0]
+      - [0, 0, 3, 0, 0, 0]
+      - [0, 0, 0, 0, 0, 0]
 
 spawn_points:
   - id: player_1
@@ -101,11 +107,11 @@ Die Bedeutung der IDs ist damit zum Beispiel:
 * `2`: Steinblock.
 * `3`: Lootbox-Block.
 
-Die numerischen IDs werden innerhalb der Map verwendet, um die Tile-Layer kompakt darzustellen. Die Werte in `tile_mapping` sind globale Tile-IDs. Beim Laden der Map werden diese IDs über die Tile-Registry auf die Tile-Definitionen aufgelöst.
+Die numerischen IDs werden innerhalb der Map verwendet, um die Tile-Layer darzustellen. Die Werte in `tile_mapping` sind globale Tile-IDs; diese werden über die Tile-Registry auf die Tile-Definitionen aufgelöst.
 
 Die Tile-Definition enthält die visuellen Referenzen und Gameplay-Eigenschaften des Tiles, beispielsweise den Sprite-Pfad, das Kollisionsverhalten, die Zerstörbarkeit und mögliche Interaktionen.
 
-Die numerischen IDs müssen innerhalb einer Map eindeutig sein. Die konkrete Zuordnung darf zwischen unterschiedlichen Maps variieren. Die globalen Tile-IDs müssen eindeutig sein und mit den IDs der Tile-Definitionen übereinstimmen.
+Die konkrete Zuordnung der numerischen IDs darf zwischen Maps variieren. Die globalen Tile-IDs müssen eindeutig sein und mit den IDs der Tile-Definitionen übereinstimmen.
 
 Tile-Definitionen können dadurch in mehreren Maps wiederverwendet werden, ohne ihre Eigenschaften oder Sprite-Pfade in jeder Map erneut definieren zu müssen.
 
