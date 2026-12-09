@@ -122,7 +122,7 @@ parse_potion_commons :: proc(
             return {}, invalid_format("unsupported potion target")
     }
 
-    area: ^utils.Hitbox = nil
+    area: Maybe(utils.Hitbox) = nil
     if target == .AREA {
         area_mapping, area_mapping_is_ok := required_mapping(stats_mapping, "area")
         if !area_mapping_is_ok {
@@ -133,8 +133,7 @@ parse_potion_commons :: proc(
         if area_err.type != .NONE {
             return {}, area_err
         }
-        area = new(utils.Hitbox, allocator)
-        area^ = parsed_area
+        area = parsed_area
     } else if _, has_area := stats_mapping["area"]; has_area {
         log.warnf("Potion '%s' defines 'stats.area' for target '%s'; ignoring area", id, target_name)
     }
