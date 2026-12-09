@@ -143,5 +143,11 @@ main :: proc() {
 
     fmt.println(registry.get_tile(&tile_registry, "lootbox"))
 
+    map_document, map_doc_e := data_loading.load(&loader, "maps/grasslands.yaml", document_allocator)
+    map_def, map_err := parsers.parse_map(&map_document, definition_allocator)
+    vmem.arena_free_all(&document_arena)
+
+    fmt.println(map_def)
+
     vmem.arena_free_all(&definition_arena)
 }
