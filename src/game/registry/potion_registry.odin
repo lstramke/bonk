@@ -35,6 +35,6 @@ get_potion :: proc(
     registry: ^Potion_Registry,
     id: string,
 ) -> (potions.Potion, bool) {
-    effect, exists := registry.definitions[id]
-    return effect, exists
+    potion, exists := registry.definitions[id]
+    return potion, exists
 }
