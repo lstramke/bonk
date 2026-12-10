@@ -71,7 +71,7 @@ parse_tile :: proc(
         id = strings.clone(id, allocator),
         name = strings.clone(name, allocator),
         sprite = utils.Sprite{path = strings.clone(sprite_path, allocator)},
-        destructable = destructible,
+        destructible = destructible,
         walkable = walkable,
         events = events,
     }

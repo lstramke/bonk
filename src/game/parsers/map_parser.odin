@@ -85,8 +85,12 @@ parse_map :: proc(
     layer_ids := make(map[string]bool, allocator)
     map_width, map_height: int
     for layer_value, index in layer_values {
+        layer_mapping, is_mapping := layer_value.(map[string]data_loading.DocumentValue)
+        if !is_mapping {
+            return {}, invalid_format("tile layers must be mappings")
+        }
         layer, width, height, layer_err := parse_map_layer(
-            layer_value,
+            layer_mapping,
             tile_mapping,
             allocator,
         )
@@ -183,15 +187,10 @@ parse_map_tile_mapping :: proc(
 
 @(private="file")
 parse_map_layer :: proc(
-    value: data_loading.DocumentValue,
+    layer_mapping: map[string]data_loading.DocumentValue,
     tile_mapping: map[i64]Maybe(string),
     allocator: runtime.Allocator,
 ) -> (maps.Map_Layer_Definition, int, int, Parse_Error) {
-    layer_mapping, is_mapping := value.(map[string]data_loading.DocumentValue)
-    if !is_mapping {
-        return {}, 0, 0, invalid_format("tile layers must be mappings")
-    }
-
     id, id_is_ok := required_string(layer_mapping, "id")
     if !id_is_ok {
         return {}, 0, 0, invalid_format("tile layer field 'id' is missing or must be a string")

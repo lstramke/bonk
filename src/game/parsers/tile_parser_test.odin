@@ -45,7 +45,7 @@ test_tile_parser :: proc(t: ^testing.T) {
                 id = "test_tile",
                 name = "Test Tile",
                 sprite = test_sprite,
-                destructable = true,
+                destructible = true,
                 walkable = false,
             },
             expected_error = .NONE,
@@ -71,7 +71,7 @@ test_tile_parser :: proc(t: ^testing.T) {
                 id = "lootbox",
                 name = "Lootbox Block",
                 sprite = utils.Sprite{path = "sprites/lootbox.png"},
-                destructable = false,
+                destructible = false,
                 walkable = true,
                 events = []tiles.Tile_Event{
                     {
