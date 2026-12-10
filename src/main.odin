@@ -133,5 +133,22 @@ main :: proc() {
     //fmt.println(registry.get_potion(&potion_registry, "healing_potion"))
     //fmt.println(registry.get_effect(&effect_regsitry, "instant_heal"))
 
+    ability_document, a_doc_err := data_loading.load(&loader, "data/abilities/regeneration.yaml", document_allocator)
+    if a_doc_err.type != .NONE {
+        log.error(a_doc_err.message)
+        return
+    }
+    ability, ability_err := parsers.parse_ability(&ability_document, &effect_regsitry, definition_allocator)
+    if ability_err.type != .NONE {
+        log.error(ability_err.message)
+        return
+    }
+    vmem.arena_free_all(&document_arena)
+
+    ability_registry := registry.create_ability_registry(definition_allocator)
+    registry.register_ability(&ability_registry, &ability)
+
+    fmt.println(registry.get_ability(&ability_registry, "regeneration"))
+
     vmem.arena_free_all(&definition_arena)
 }
