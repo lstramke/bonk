@@ -35,17 +35,19 @@ type: head
 
 stats:
   armor:
-    physical: 25
-    magic: 0
+    physical: 25.0
+    magic: 0.0
 
 assets:
-  spritesheet: sprites/items/armor/iron_helmet.png
+  sprite: sprites/items/armor/iron_helmet.png
 ```
 
 Die zwei Werte unter `stats.armor` sind für jedes Rüstungsteil erforderlich:
 
 - `physical` schützt vor physischem Schaden.
 - `magic` schützt vor magischem Schaden.
+
+Beide Werte müssen als Fließkommazahlen (`f64`) angegeben werden.
 
 Die Werte werden beim Anlegen zur Charakterrüstung in derselben Schadensart
 addiert. Ein Rüstungsteil kann dadurch gegen eine Schadensart stark und gegen

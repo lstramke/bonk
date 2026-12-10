@@ -6,8 +6,8 @@ type: head
 
 stats:
   armor:
-    physical: 25
-    magic: 10
+    physical: 25.0
+    magic: 10.0
 
 assets:
-  spritesheet: sprites/items/armor/head_armor.png
+  sprite: sprites/items/armor/head_armor.png
