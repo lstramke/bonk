@@ -35,6 +35,6 @@ get_tile :: proc(
     registry: ^Tile_Registry,
     id: string,
 ) -> (tiles.Tile_Definition, bool) {
-    effect, exists := registry.definitions[id]
-    return effect, exists
+    tile, exists := registry.definitions[id]
+    return tile, exists
 }

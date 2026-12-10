@@ -6,9 +6,11 @@ import "core:strconv"
 import "core:strings"
 import "../../data_loading"
 import "../model/maps"
+import "../registry"
 
 parse_map :: proc(
     document: ^data_loading.Document,
+    tile_registry: ^registry.Tile_Registry,
     allocator: runtime.Allocator,
 ) -> (maps.Map_Definition, Parse_Error) {
     if len(document.root) == 0 {
@@ -65,7 +67,11 @@ parse_map :: proc(
     if !is_tile_mapping {
         return {}, invalid_format("field 'tile_mapping' is missing or must be a mapping")
     }
-    tile_mapping, tile_mapping_err := parse_map_tile_mapping(tile_mapping_document, allocator)
+    tile_mapping, tile_mapping_err := parse_map_tile_mapping(
+        tile_mapping_document,
+        tile_registry,
+        allocator,
+    )
     if tile_mapping_err.type != .NONE {
         return {}, tile_mapping_err
     }
@@ -173,6 +179,7 @@ parse_map :: proc(
 @(private="file")
 parse_map_tile_mapping :: proc(
     mapping: map[string]data_loading.DocumentValue,
+    tile_registry: ^registry.Tile_Registry,
     allocator: runtime.Allocator,
 ) -> (map[i64]Maybe(string), Parse_Error) {
     tile_mapping := make(map[i64]Maybe(string), allocator)
@@ -190,6 +197,13 @@ parse_map_tile_mapping :: proc(
             case string:
                 if local_id == 0 || len(tile_value) == 0 {
                     return nil, invalid_format("tile_mapping ID 0 must be null and other IDs must be tile IDs")
+                }
+                _, tile_exists := registry.get_tile(tile_registry, tile_value)
+                if !tile_exists {
+                    return nil, invalid_format(strings.concatenate(
+                        {"tile_mapping references unknown tile ID '", tile_value, "'"},
+                        allocator,
+                    ))
                 }
                 tile_mapping[local_id] = strings.clone(tile_value, allocator)
             case data_loading.Null:

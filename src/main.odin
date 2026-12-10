@@ -133,19 +133,44 @@ main :: proc() {
     //fmt.println(registry.get_potion(&potion_registry, "healing_potion"))
     //fmt.println(registry.get_effect(&effect_regsitry, "instant_heal"))
 
-    tile_document, tile_doc_e := data_loading.load(&loader, "data/tiles/lootbox.yaml", document_allocator)
-    tile, tile_err := parsers.parse_tile(&tile_document, definition_allocator)
-    vmem.arena_free_all(&document_arena)
-
     tile_registry := registry.create_tile_registry(definition_allocator)
+    tile_paths: [4]string = {
+        "data/tiles/grass_block_basic.yaml",
+        "data/tiles/dirt_block_basic.yaml",
+        "data/tiles/stone_block_basic.yaml",
+        "data/tiles/lootbox.yaml"
+    }
+    for tile_path in tile_paths {
+        tile_document, tile_doc_err := data_loading.load(&loader, tile_path, document_allocator)
+        if tile_doc_err.type != .NONE {
+            log.error(tile_doc_err.message)
+            return
+        }
 
-    registry.register_tile(&tile_registry, &tile)
+        tile, tile_err := parsers.parse_tile(&tile_document, definition_allocator)
+        vmem.arena_free_all(&document_arena)
+        if tile_err.type != .NONE {
+            log.error(tile_err.message)
+            return
+        }
+
+        registry.register_tile(&tile_registry, &tile)
+    }
 
     fmt.println(registry.get_tile(&tile_registry, "lootbox"))
 
     map_document, map_doc_e := data_loading.load(&loader, "maps/grasslands.yaml", document_allocator)
-    map_def, map_err := parsers.parse_map(&map_document, definition_allocator)
+    if map_doc_e.type != .NONE {
+        log.error(map_doc_e.message)
+        return
+    }
+
+    map_def, map_err := parsers.parse_map(&map_document, &tile_registry, definition_allocator)
     vmem.arena_free_all(&document_arena)
+    if map_err.type != .NONE {
+        log.error(map_err.message)
+        return
+    }
 
     fmt.println(map_def)
 
