@@ -109,56 +109,14 @@ parse_map :: proc(
         layers[index] = layer
     }
 
-    spawn_point_values, is_array := required_array(document, "spawn_points")
-    if !is_array {
-        return {}, invalid_format("field 'spawn_points' is missing or must be a sequence of mappings")
+    spawn_points, spawn_points_err := parse_spawn_points(document, allocator)
+    if spawn_points_err.type != .NONE {
+        return {}, spawn_points_err
     }
 
-    spawn_points := make([]maps.Map_Spawn_Point, len(spawn_point_values), allocator)
-    spawn_point_ids := make(map[string]bool, allocator)
-    for spawn_point_value, index in spawn_point_values {
-        spawn_point_mapping, is_mapping := spawn_point_value.(map[string]data_loading.DocumentValue)
-        if !is_mapping {
-            return {}, invalid_format("spawn points must be mappings")
-        }
-
-        spawn_point_id, id_is_ok := required_string(spawn_point_mapping, "id")
-        if !id_is_ok {
-            return {}, invalid_format("spawn point field 'id' is missing or must be a string")
-        }
-        if _, exists := spawn_point_ids[spawn_point_id]; exists {
-            return {}, invalid_format("spawn point IDs must be unique")
-        }
-        spawn_point_ids[spawn_point_id] = true
-
-        position_values, position_is_array := required_array(spawn_point_mapping, "position")
-        if !position_is_array {
-            return {}, invalid_format("spawn point field 'position' must contain two integers")
-        }
-        position, position_is_valid := parse_i64_pair(position_values)
-        if !position_is_valid {
-            return {}, invalid_format("spawn point field 'position' must contain two integers")
-        }
-
-        spawn_points[index] = maps.Map_Spawn_Point{
-            id = strings.clone(spawn_point_id, allocator),
-            position = position,
-        }
-    }
-
-    events_value, has_events := document.root["events"]
-    if !has_events {
-        return {}, invalid_format("field 'events' is missing")
-    }
-    events: []maps.Map_Event
-    if _, is_null := events_value.(data_loading.Null); !is_null {
-        event_values, is_array := events_value.([]data_loading.DocumentValue)
-        if !is_array {
-            return {}, invalid_format("field 'events' must be a sequence")
-        }
-        if len(event_values) != 0 {
-            return {}, invalid_format("map events are not supported yet")
-        }
+    events, events_err := parse_map_events(document)
+    if events_err.type != .NONE {
+        return {}, events_err
     }
 
     log.debugf("Parsed map '%s'", id)
@@ -275,6 +233,73 @@ parse_map_layer :: proc(
         id = strings.clone(id, allocator),
         tiles = tiles,
     }, width, len(row_values), {}
+}
+
+@(private="file")
+parse_spawn_points :: proc(
+    document: ^data_loading.Document,
+    allocator: runtime.Allocator,
+) -> ([]maps.Map_Spawn_Point, Parse_Error) {
+    spawn_point_values, is_array := required_array(document, "spawn_points")
+    if !is_array {
+        return nil, invalid_format("field 'spawn_points' is missing or must be a sequence of mappings")
+    }
+
+    spawn_points := make([]maps.Map_Spawn_Point, len(spawn_point_values), allocator)
+    spawn_point_ids := make(map[string]bool, allocator)
+    for spawn_point_value, index in spawn_point_values {
+        spawn_point_mapping, is_mapping := spawn_point_value.(map[string]data_loading.DocumentValue)
+        if !is_mapping {
+            return nil, invalid_format("spawn points must be mappings")
+        }
+
+        spawn_point_id, id_is_ok := required_string(spawn_point_mapping, "id")
+        if !id_is_ok {
+            return nil, invalid_format("spawn point field 'id' is missing or must be a string")
+        }
+        if _, exists := spawn_point_ids[spawn_point_id]; exists {
+            return nil, invalid_format("spawn point IDs must be unique")
+        }
+        spawn_point_ids[spawn_point_id] = true
+
+        position_values, position_is_array := required_array(spawn_point_mapping, "position")
+        if !position_is_array {
+            return nil, invalid_format("spawn point field 'position' must contain two integers")
+        }
+        position, position_is_valid := parse_i64_pair(position_values)
+        if !position_is_valid {
+            return nil, invalid_format("spawn point field 'position' must contain two integers")
+        }
+
+        spawn_points[index] = maps.Map_Spawn_Point{
+            id = strings.clone(spawn_point_id, allocator),
+            position = position,
+        }
+    }
+
+    return spawn_points, {}
+}
+@(private="file")
+parse_map_events :: proc(
+    document: ^data_loading.Document,
+) -> ([]maps.Map_Event, Parse_Error) {
+    events_value, has_events := document.root["events"]
+    if !has_events {
+        return nil, invalid_format("field 'events' is missing")
+    }
+    if _, is_null := events_value.(data_loading.Null); is_null {
+        return nil, {}
+    }
+
+    event_values, is_array := events_value.([]data_loading.DocumentValue)
+    if !is_array {
+        return nil, invalid_format("field 'events' must be a sequence")
+    }
+    if len(event_values) != 0 {
+        return nil, invalid_format("map events are not supported yet")
+    }
+
+    return nil, {}
 }
 
 @(private="file")
