@@ -27,7 +27,7 @@ register_weapon :: proc(
 
     registry.definitions[id] = weapon^
 
-    log.infof("Registered effect '%s'", id)
+    log.infof("Registered weapon '%s'", id)
     return true
 }
 

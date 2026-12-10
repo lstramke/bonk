@@ -6,8 +6,8 @@ type: feet
 
 stats:
   armor:
-    physical: 15
-    magic: 5
+    physical: 15.0
+    magic: 5.0
 
 assets:
-  spritesheet: sprites/items/armor/feet_armor.png
+  sprite: sprites/items/armor/feet_armor.png

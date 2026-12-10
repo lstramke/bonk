@@ -194,5 +194,13 @@ main :: proc() {
 
     fmt.println(registry.get_ability(&ability_registry, "regeneration"))
 
+    armor_document, armor_p_err := data_loading.load(&loader, "data/items/armor/iron_boots.yaml", document_allocator)
+    armor, armor_err := parsers.parse_armor(&armor_document, definition_allocator)
+
+    armor_registry := registry.create_armor_registry(definition_allocator)
+    registry.register_armor(&armor_registry, &armor)
+
+    fmt.println(registry.get_armor(&armor_registry, "iron_boots"))
+
     vmem.arena_free_all(&definition_arena)
 }

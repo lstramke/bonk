@@ -6,8 +6,8 @@ type: body
 
 stats:
   armor:
-    physical: 35
-    magic: 15
+    physical: 35.0
+    magic: 15.0
 
 assets:
-  spritesheet: sprites/items/armor/body_armor.png
+  sprite: sprites/items/armor/body_armor.png
