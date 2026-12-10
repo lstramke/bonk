@@ -23,7 +23,7 @@ Potion_Testcase :: struct {
 make_potion_document :: proc(
     root: map[string]data_loading.DocumentValue,
 ) -> ^data_loading.Document {
-    document := new(data_loading.Document,context.allocator)
+    document := new(data_loading.Document, context.allocator)
     document.root = root
     return document
 }
