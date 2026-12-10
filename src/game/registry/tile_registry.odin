@@ -21,13 +21,13 @@ register_tile :: proc(
     id := tile.id
 
     if _, exists := registry.definitions[id]; exists {
-        log.warnf("Effect '%s' is already registered", id)
+        log.warnf("Tile '%s' is already registered", id)
         return false
     }
 
     registry.definitions[id] = tile^
 
-    log.infof("Registered effect '%s'", id)
+    log.infof("Registered tile '%s'", id)
     return true
 }
 

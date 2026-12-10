@@ -21,7 +21,7 @@ register_map :: proc(
     id := map_def.id
 
     if _, exists := registry.definitions[id]; exists {
-        log.warnf("map '%s' is already registered", id)
+        log.warnf("Map '%s' is already registered", id)
         return false
     }
 
