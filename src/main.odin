@@ -172,7 +172,10 @@ main :: proc() {
         return
     }
 
-    fmt.println(map_def)
+    map_registry := registry.create_map_registry(definition_allocator)
+    registry.register_map(&map_registry, &map_def)
+    
+    fmt.println(registry.get_map(&map_registry, map_def.id))
 
     vmem.arena_free_all(&definition_arena)
 }
