@@ -9,7 +9,7 @@ Potion_Commons :: struct {
     description: string,
     use_time: f64,
     target: Potion_Target,
-    area: ^utils.Hitbox,
+    area: Maybe(utils.Hitbox),
     effects: []effects.Effect,
     assets: utils.Assets
 }
@@ -23,11 +23,12 @@ potion_commons_equals :: proc(a, b: Potion_Commons) -> bool {
         return false
     }
 
-    if a.area != nil && b.area != nil {
-        if !utils.hitbox_equals(a.area^, b.area^) {
-            return false
-        }
-    } else if a.area != b.area {
+    a_area, a_has_area := a.area.?
+    b_area, b_has_area := b.area.?
+    if a_has_area != b_has_area {
+        return false
+    }
+    if a_has_area && !utils.hitbox_equals(a_area, b_area) {
         return false
     }
 

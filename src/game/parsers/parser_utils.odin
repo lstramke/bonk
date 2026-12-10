@@ -5,11 +5,13 @@ import "../../data_loading"
 /*
 required_string retrieves a string from a document path or mapping key.
 */
+@(private)
 required_string :: proc {
     required_string_from_document,
     required_string_from_mapping,
 }
 
+@(private="file")
 required_string_from_document :: proc(
     document: ^data_loading.Document,
     keys: ..string,
@@ -23,6 +25,7 @@ required_string_from_document :: proc(
     return result, ok
 }
 
+@(private="file")
 required_string_from_mapping :: proc(
     mapping: map[string]data_loading.DocumentValue,
     key: string,
@@ -39,11 +42,13 @@ required_string_from_mapping :: proc(
 /*
 required_i64 retrieves an i64 from a document path or mapping key.
 */
+@(private)
 required_i64 :: proc {
     required_i64_from_document,
     required_i64_from_mapping,
 }
 
+@(private="file")
 required_i64_from_document :: proc(
     document: ^data_loading.Document,
     keys: ..string,
@@ -57,6 +62,7 @@ required_i64_from_document :: proc(
     return result, ok
 }
 
+@(private="file")
 required_i64_from_mapping :: proc(
     mapping: map[string]data_loading.DocumentValue,
     key: string,
@@ -73,11 +79,13 @@ required_i64_from_mapping :: proc(
 /*
 required_f64 retrieves an f64 from a document path or mapping key.
 */
+@(private)
 required_f64 :: proc {
     required_f64_from_document,
     required_f64_from_mapping,
 }
 
+@(private="file")
 required_f64_from_document :: proc(
     document: ^data_loading.Document,
     keys: ..string,
@@ -91,6 +99,7 @@ required_f64_from_document :: proc(
     return result, ok
 }
 
+@(private="file")
 required_f64_from_mapping :: proc(
     mapping: map[string]data_loading.DocumentValue,
     key: string,
@@ -107,11 +116,13 @@ required_f64_from_mapping :: proc(
 /*
 required_bool retrieves a boolean from a document path or mapping key.
 */
+@(private)
 required_bool :: proc {
     required_bool_from_document,
     required_bool_from_mapping,
 }
 
+@(private="file")
 required_bool_from_document :: proc(
     document: ^data_loading.Document,
     keys: ..string,
@@ -125,6 +136,7 @@ required_bool_from_document :: proc(
     return result, ok
 }
 
+@(private="file")
 required_bool_from_mapping :: proc(
     mapping: map[string]data_loading.DocumentValue,
     key: string,
@@ -141,11 +153,13 @@ required_bool_from_mapping :: proc(
 /*
 required_array retrieves an array from a document path or mapping key.
 */
+@(private)
 required_array :: proc {
     required_array_from_document,
     required_array_from_mapping,
 }
 
+@(private="file")
 required_array_from_document :: proc(
     document: ^data_loading.Document,
     keys: ..string,
@@ -159,6 +173,7 @@ required_array_from_document :: proc(
     return result, ok
 }
 
+@(private="file")
 required_array_from_mapping :: proc(
     mapping: map[string]data_loading.DocumentValue,
     key: string,
@@ -175,11 +190,13 @@ required_array_from_mapping :: proc(
 /*
 required_mapping retrieves a mapping from a document path or mapping key.
 */
+@(private)
 required_mapping :: proc {
     required_mapping_from_document,
     required_mapping_from_mapping,
 }
 
+@(private="file")
 required_mapping_from_document :: proc(
     document: ^data_loading.Document,
     keys: ..string,
@@ -193,6 +210,7 @@ required_mapping_from_document :: proc(
     return result, ok
 }
 
+@(private="file")
 required_mapping_from_mapping :: proc(
     mapping: map[string]data_loading.DocumentValue,
     key: string,

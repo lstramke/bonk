@@ -11,6 +11,7 @@ import "../model/effects"
 import "../model/utils"
 import "../registry"
 
+@(private)
 Potion_Testcase :: struct {
     description: string,
     document: ^data_loading.Document,
@@ -59,10 +60,9 @@ test_potion_parser :: proc(t: ^testing.T) {
     defer(free_all(context.allocator))
 
     effect_registry := make_test_effect_registry()
-    area := new(utils.Hitbox, context.allocator)
-    area^ = utils.Circle_Hitbox{
+    area := utils.Hitbox(utils.Circle_Hitbox{
         radius = 60.0,
-    }
+    })
 
     potion_testcases := []Potion_Testcase{
         {
