@@ -4,22 +4,22 @@ description: Tank/Slow/HighHealth/Halloween/Scary
 role_id: tank
 
 stats:
-  movement_speed: 140
-  health: 150
-  health_regeneration: 0
+  movement_speed: 140.0
+  health: 150.0
+  health_regeneration: 0.0
   armor:
-    physical: 20
-    magic: 10
+    physical: 20.0
+    magic: 10.0
   damage_modifiers:
-      melee:
-        physical: 2.0
-        magic: 0.5
-      range:
-        physical: 0.75
-        magic: 0.25
-      explosive:
-        physical: 1.0
-        magic: 0.75
+    melee:
+      physical: 2.0
+      magic: 0.5
+    range:
+      physical: 0.75
+      magic: 0.25
+    explosive:
+      physical: 1.0
+      magic: 0.75
 abilities:
   active:
     id: regeneration
