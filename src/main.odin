@@ -202,5 +202,57 @@ main :: proc() {
 
     fmt.println(registry.get_armor(&armor_registry, "iron_boots"))
 
+    role_registry := registry.create_role_registry(definition_allocator)
+    role_paths := [6]string{
+        "data/role/assassin.yaml",
+        "data/role/bomber.yaml",
+        "data/role/bruiser.yaml",
+        "data/role/hunter.yaml",
+        "data/role/mage.yaml",
+        "data/role/tank.yaml",
+    }
+    for role_path in role_paths {
+        role_document, role_doc_err := data_loading.load(&loader, role_path, document_allocator)
+        if role_doc_err.type != .NONE {
+            log.error(role_doc_err.message)
+            return
+        }
+
+        role, role_err := parsers.parse_role(&role_document, definition_allocator)
+        vmem.arena_free_all(&document_arena)
+        if role_err.type != .NONE {
+            log.error(role_err.message)
+            return
+        }
+
+        registry.register_role(&role_registry, &role)
+    }
+
+    character_doc, char_doc_err := data_loading.load(
+        &loader,
+        "data/characters/frank.yaml",
+        document_allocator,
+    )
+    if char_doc_err.type != .NONE {
+        log.error(char_doc_err.message)
+        return
+    }
+    character, char_err := parsers.parse_character(
+        &character_doc,
+        &role_registry,
+        &ability_registry,
+        definition_allocator,
+    )
+    vmem.arena_free_all(&document_arena)
+    if char_err.type != .NONE {
+        log.error(char_err.message)
+        return
+    }
+
+    character_registry := registry.create_character_registry(definition_allocator)
+    registry.register_character(&character_registry, &character)
+
+    fmt.println(registry.get_character(&character_registry, "frank"))
+
     vmem.arena_free_all(&definition_arena)
 }

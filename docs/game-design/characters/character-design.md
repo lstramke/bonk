@@ -26,12 +26,12 @@ muss nur Pflichtfelder und Werte enthalten, die vom Standard abweichen.
 
 ```yaml
 stats:
-  movement_speed: 180
-  health: 100
-  health_regeneration: 0
+  movement_speed: 180.0
+  health: 100.0
+  health_regeneration: 0.0
   armor:
-    physical: 0
-    magic: 0
+    physical: 0.0
+    magic: 0.0
   damage_modifiers:
     melee:
       physical: 1.0
@@ -74,12 +74,12 @@ description: Short description of the character concept.
 role_id: role_bruiser
 
 stats:
-  movement_speed: 180
-  health: 100
-  health_regeneration: 0
+  movement_speed: 180.0
+  health: 100.0
+  health_regeneration: 0.0
   armor:
-    physical: 0
-    magic: 0
+    physical: 0.0
+    magic: 0.0
   damage_modifiers:
     melee:
       physical: 1.0
