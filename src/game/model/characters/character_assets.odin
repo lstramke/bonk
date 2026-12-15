@@ -12,7 +12,7 @@ Character_Assets :: struct {
 }
 
 character_assets_equals :: proc(a, b: Character_Assets) -> bool {
-    if utils.assets_equals(a.assets, b.assets) ||
+    if !utils.assets_equals(a.assets, b.assets) ||
         a.frame_size != b.frame_size ||
         a.scale != b.scale ||
         a.pivot != b.pivot ||
