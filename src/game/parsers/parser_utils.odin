@@ -223,3 +223,21 @@ required_mapping_from_mapping :: proc(
     result, ok := value.(map[string]data_loading.DocumentValue)
     return result, ok
 }
+
+/*
+parse_i64_pair extracts a fixed 2-element i64 pair from a DocumentValue slice.
+*/
+@(private)
+parse_i64_pair :: proc(values: []data_loading.DocumentValue) -> ([2]i64, bool) {
+    if len(values) != 2 {
+        return {}, false
+    }
+
+    first, first_is_integer := values[0].(i64)
+    second, second_is_integer := values[1].(i64)
+    if !first_is_integer || !second_is_integer {
+        return {}, false
+    }
+
+    return {first, second}, true
+}
