@@ -3,7 +3,9 @@ package ui
 import rl "vendor:raylib"
 
 COLOR_BACKGROUND :: rl.Color{28, 39, 64, 255}
+COLOR_BACKGROUND_OVERLAY :: rl.Color{28, 39, 64, 153}
 COLOR_SURFACE :: rl.Color{52, 67, 92, 255}
+COLOR_SURFACE_OVERLAY :: rl.Color{52, 67, 92, 153}
 COLOR_SURFACE_FOCUSED :: rl.Color{70, 90, 120, 255}
 COLOR_SURFACE_PRESSED :: rl.Color{242, 174, 72, 255}
 COLOR_SURFACE_DISABLED :: rl.Color{65, 74, 91, 255}
