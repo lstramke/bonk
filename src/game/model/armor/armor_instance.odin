@@ -20,3 +20,7 @@ create_armor_instance :: proc(
     }
     return instance
 }
+
+armor_instance_equals :: proc(a,b: Armor_Instance) -> bool {
+    return a.id == b.id && a.type == b.type && a.stats == b.stats
+}
