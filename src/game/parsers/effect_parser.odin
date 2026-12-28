@@ -95,7 +95,7 @@ parse_effect_assets :: proc(
 
     return utils.Assets{
         visual = utils.Sprite{
-            path = strings.clone(sprite, allocator),
+            path = utils.Texture_Asset_Path(strings.clone(sprite, allocator)),
         },
         audio = utils.Audio{clips = clips},
     }, {}

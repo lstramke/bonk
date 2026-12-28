@@ -40,7 +40,9 @@ test_parse_ability_supported_types :: proc(t: ^testing.T) {
 
     effect_registry := make_ability_test_effect_registry()
     test_assets := utils.Assets{
-        visual = utils.Sprite{path = "sprites/test.png"},
+        visual = utils.Sprite{
+            path = utils.Texture_Asset_Path("sprites/test.png"),
+        },
     }
 
     testcases := []Ability_Test_Case{
@@ -298,7 +300,9 @@ ability_doc_slice :: proc(values: ..Ability_Doc_Value) -> []Ability_Doc_Value {
 make_ability_test_effect_registry :: proc() -> registry.Effect_Registry {
     effect_registry := registry.create_effect_registry(context.allocator)
     test_assets := utils.Assets{
-        visual = utils.Sprite{path = "sprites/test.png"},
+        visual = utils.Sprite{
+            path = utils.Texture_Asset_Path("sprites/test.png"),
+        },
     }
 
     heal_over_time: effects.Effect = effects.Heal_Over_Time{

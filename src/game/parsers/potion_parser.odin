@@ -330,7 +330,7 @@ parse_potion_assets :: proc(
 
     return utils.Assets{
         visual = utils.Spritesheet{
-            path = strings.clone(spritesheet, allocator),
+            path = utils.Texture_Asset_Path(strings.clone(spritesheet, allocator)),
             animations = animations,
         },
         audio = utils.Audio{clips = clips},

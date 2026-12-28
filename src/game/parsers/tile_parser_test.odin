@@ -29,7 +29,9 @@ make_tile_document :: proc(
 test_tile_parser :: proc(t: ^testing.T) {
     defer free_all(context.allocator)
 
-    test_sprite := utils.Sprite{path = "sprites/test.png"}
+    test_sprite := utils.Sprite{
+        path = utils.Texture_Asset_Path("sprites/test.png"),
+    }
     testcases := []Tile_Testcase{
         {
             description = "tile without events",
@@ -70,7 +72,9 @@ test_tile_parser :: proc(t: ^testing.T) {
             expected = tiles.Tile_Definition{
                 id = "lootbox",
                 name = "Lootbox Block",
-                sprite = utils.Sprite{path = "sprites/lootbox.png"},
+                sprite = utils.Sprite{
+                    path = utils.Texture_Asset_Path("sprites/lootbox.png"),
+                },
                 destructible = false,
                 walkable = true,
                 events = []tiles.Tile_Event{
@@ -78,7 +82,9 @@ test_tile_parser :: proc(t: ^testing.T) {
                         trigger = .HIT_FROM_BELOW,
                         action = .DROP_ITEM,
                         cooldown = 8,
-                        event_sprite = utils.Sprite{path = "sprites/lootbox_empty.png"},
+                        event_sprite = utils.Sprite{
+                            path = utils.Texture_Asset_Path("sprites/lootbox_empty.png"),
+                        },
                     },
                 },
             },

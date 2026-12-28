@@ -2,30 +2,31 @@ package registry
 
 import "base:runtime"
 import "core:log"
+import "../model/utils"
 import rl "vendor:raylib"
 
 Texture_Registry :: struct {
-	textures: map[string]rl.Texture2D,
+	textures: map[utils.Texture_Asset_Path]rl.Texture2D,
 }
 
 create_texture_registry :: proc(allocator: runtime.Allocator) -> Texture_Registry {
 	return Texture_Registry{
-		textures = make(map[string]rl.Texture2D, allocator),
+		textures = make(map[utils.Texture_Asset_Path]rl.Texture2D, allocator),
 	}
 }
 
 register_texture :: proc(
 	registry: ^Texture_Registry,
-	identifier: string,
+	identifier: utils.Texture_Asset_Path,
 	texture: rl.Texture2D,
 ) -> bool {
 	if _, exists := registry.textures[identifier]; exists {
-		log.warnf("Texture '%s' is already registered", identifier)
+		log.warnf("Texture '%s' is already registered", string(identifier))
 		return false
 	}
 
 	if texture.id == 0 {
-		log.warnf("Texture '%s' has an invalid raylib handle", identifier)
+		log.warnf("Texture '%s' has an invalid raylib handle", string(identifier))
 		return false
 	}
 
@@ -33,25 +34,25 @@ register_texture :: proc(
 		if registered_texture.id == texture.id {
 			log.warnf(
 				"Texture handle for '%s' is already owned by '%s'",
-				identifier,
-				registered_id,
+				string(identifier),
+				string(registered_id),
 			)
 			return false
 		}
 	}
 
 	registry.textures[identifier] = texture
-	log.infof("Registered texture '%s'", identifier)
+	log.infof("Registered texture '%s'", string(identifier))
 	return true
 }
 
 get_texture :: proc(
 	registry: ^Texture_Registry,
-	identifier: string,
+	identifier: utils.Texture_Asset_Path,
 ) -> (rl.Texture2D, bool) {
 	texture, exists := registry.textures[identifier]
 	if !exists {
-		log.warnf("Texture '%s' is not registered", identifier)
+		log.warnf("Texture '%s' is not registered", string(identifier))
 		return {}, false
 	}
 
@@ -60,11 +61,14 @@ get_texture :: proc(
 
 unload_texture :: proc(
 	registry: ^Texture_Registry,
-	identifier: string,
+	identifier: utils.Texture_Asset_Path,
 ) -> bool {
 	texture, exists := registry.textures[identifier]
 	if !exists {
-		log.warnf("Cannot unload texture '%s': it is not registered", identifier)
+		log.warnf(
+			"Cannot unload texture '%s': it is not registered",
+			string(identifier),
+		)
 		return false
 	}
 

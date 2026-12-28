@@ -1,16 +1,18 @@
 package utils
 
+Texture_Asset_Path :: distinct string
+
 Visual :: union {
     Sprite,
     Spritesheet,
 }
 
 Sprite :: struct {
-    path: string,
+    path: Texture_Asset_Path,
 }
 
 Spritesheet :: struct {
-    path: string,
+    path: Texture_Asset_Path,
     animations: map[string]Animation,
 }
 

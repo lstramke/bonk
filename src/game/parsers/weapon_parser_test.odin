@@ -520,7 +520,9 @@ make_expected_common :: proc(mode: weapons.Attack_Mode) -> weapons.Weapon_Common
         },
         assets = utils.Assets{
             visual = utils.Spritesheet{
-                path = "sprites/items/weapons/test.png",
+                path = utils.Texture_Asset_Path(
+                    "sprites/items/weapons/test.png",
+                ),
                 animations = map[string]utils.Animation{
                     "attack" = utils.Animation{frames = frames, fps = 10},
                 },

@@ -68,7 +68,7 @@ parse_armor :: proc(
         type = armor_type,
         stats = stats,
         assets = utils.Sprite{
-            path = strings.clone(sprite_path, allocator),
+            path = utils.Texture_Asset_Path(strings.clone(sprite_path, allocator)),
         },
     }, {}
 }
