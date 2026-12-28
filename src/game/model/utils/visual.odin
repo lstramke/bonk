@@ -14,6 +14,17 @@ Spritesheet :: struct {
     animations: map[string]Animation,
 }
 
+get_visual_path :: proc(visual: Visual) -> (string, bool) {
+    switch value in visual {
+    case Sprite:
+        return value.path, true
+    case Spritesheet:
+        return value.path, true
+    }
+
+    return "", false
+}
+
 visual_equals :: proc(a, b: Visual) -> bool {
     switch av in a {
     case Sprite:
