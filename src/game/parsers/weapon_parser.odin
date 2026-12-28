@@ -283,7 +283,7 @@ parse_weapon_assets :: proc(
 
     return utils.Assets{
         visual = utils.Spritesheet{
-            path = strings.clone(spritesheet_path, allocator),
+            path = utils.Texture_Asset_Path(strings.clone(spritesheet_path, allocator)),
             animations = animations,
         },
         audio = utils.Audio{clips = clips},

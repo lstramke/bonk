@@ -24,14 +24,18 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
-      - name: Set up Homebrew
-        uses: Homebrew/actions/setup-homebrew@2026.10.26.1
+      - name: Install Linux raylib link dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev
 
-      - name: Install Odin and raylib
-        run: brew install odin raylib
+      - name: Install Odin
+        uses: laytan/setup-odin@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Odin tests
-        run: odin test src -all-packages -define:ODIN_TEST_ALWAYS_REPORT_MEMORY=true -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true
+        run: odin test src -all-packages -define:RAYLIB_SHARED=false -define:ODIN_TEST_ALWAYS_REPORT_MEMORY=true -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true
 
   build-macos:
     name: Build macOS DMG
@@ -45,13 +49,15 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
-      - name: Install Odin and raylib
-        run: brew install odin raylib
+      - name: Install Odin
+        uses: laytan/setup-odin@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build application
         run: |
           mkdir -p bin
-          odin build src -out:bin/bonk -o:speed -define:ASSET_MODE_MACOS_APP=true
+          odin build src -out:bin/bonk -o:speed -define:RAYLIB_SHARED=false -define:ASSET_MODE_MACOS_APP=true
 
       - name: Create application bundle
         run: |

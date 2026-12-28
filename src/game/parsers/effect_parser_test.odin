@@ -41,7 +41,9 @@ test_effect_parser :: proc(t: ^testing.T) {
     defer free_all(context.allocator)
 
     test_assets := utils.Assets{
-        visual = utils.Sprite{path = "sprites/test.png"},
+        visual = utils.Sprite{
+            path = utils.Texture_Asset_Path("sprites/test.png"),
+        },
     }
 
     effect_testcases := []Effect_Testcase{

@@ -57,7 +57,7 @@ test_armor_parser :: proc(t: ^testing.T) {
                     magic = 0,
                 },
                 assets = utils.Sprite{
-                    path = "sprites/items/armor/iron_helmet.png",
+                    path = utils.Texture_Asset_Path("sprites/items/armor/iron_helmet.png"),
                 },
             },
             expected_error = .NONE,

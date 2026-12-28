@@ -9,6 +9,7 @@ import rl "vendor:raylib"
 import "logging"
 import "data_loading"
 import "game/model/effects"
+import "game/model/utils"
 import "game/parsers"
 import "game/registry"
 
@@ -202,5 +203,52 @@ main :: proc() {
 
     fmt.println(registry.get_armor(&armor_registry, "iron_boots"))
 
+    rl.InitWindow(640, 480, cstring("Iron Boots Texture Registry Example"))
+    defer rl.CloseWindow()
+    rl.SetTargetFPS(60)
+
+    boots, ok := registry.get_armor(&armor_registry, "iron_boots")
+    if !ok {
+        log.errorf("no armor for id %s", "iron_boots")
+    }
+
+    texture_loader := data_loading.create_texture_loader(path_resolver)
+    texture, texture_err := data_loading.load_texture(
+        &texture_loader,
+        string(boots.assets.(utils.Sprite).path),
+    )
+    if texture_err.type != .NONE {
+        log.error(texture_err.message)
+        return
+    }
+
+    texture_registry := registry.create_texture_registry(definition_allocator)
+    if !registry.register_texture(&texture_registry, boots.assets.(utils.Sprite).path, texture) {
+        rl.UnloadTexture(texture)
+        log.errorf("Could not register texture '%s'", string(boots.assets.(utils.Sprite).path))
+        return
+    }
+
+    for !rl.WindowShouldClose() {
+        rl.BeginDrawing()
+        rl.ClearBackground(rl.RAYWHITE)
+
+        registered_texture, found := registry.get_texture(
+            &texture_registry,
+            armor.assets.(utils.Sprite).path
+        )
+        if found {
+            rl.DrawTexture(
+                registered_texture,
+                (640 - registered_texture.width) / 2,
+                (480 - registered_texture.height) / 2,
+                rl.WHITE,
+            )
+        }
+
+        rl.EndDrawing()
+    }
+
+    registry.unload_all_textures(&texture_registry)
     vmem.arena_free_all(&definition_arena)
 }

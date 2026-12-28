@@ -70,7 +70,9 @@ parse_tile :: proc(
     tile := tiles.Tile_Definition{
         id = strings.clone(id, allocator),
         name = strings.clone(name, allocator),
-        sprite = utils.Sprite{path = strings.clone(sprite_path, allocator)},
+        sprite = utils.Sprite{
+            path = utils.Texture_Asset_Path(strings.clone(sprite_path, allocator)),
+        },
         destructible = destructible,
         walkable = walkable,
         events = events,
@@ -114,7 +116,9 @@ parse_tile_event :: proc(
             if !is_string {
                 return {}, invalid_format("tile event 'event_sprite' must be a string or null")
             }
-            event_sprite = utils.Sprite{path = strings.clone(sprite_path, allocator)}
+            event_sprite = utils.Sprite{
+                path = utils.Texture_Asset_Path(strings.clone(sprite_path, allocator)),
+            }
         }
     }
 

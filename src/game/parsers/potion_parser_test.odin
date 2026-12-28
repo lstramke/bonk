@@ -33,7 +33,9 @@ make_potion_document :: proc(
 make_test_effect_registry :: proc() -> registry.Effect_Registry {
     effect_registry := registry.create_effect_registry(context.allocator)
     test_assets := utils.Assets{
-        visual = utils.Sprite{path = "sprites/test.png"},
+        visual = utils.Sprite{
+            path = utils.Texture_Asset_Path("sprites/test.png"),
+        },
     }
 
     heal : effects.Effect = effects.Instant_Heal{
@@ -105,14 +107,18 @@ test_potion_parser :: proc(t: ^testing.T) {
                         effects.Effect(effects.Instant_Heal{
                             id = "test_heal",
                             assets = utils.Assets{
-                                visual = utils.Sprite{path = "sprites/test.png"},
+                                visual = utils.Sprite{
+                                    path = utils.Texture_Asset_Path("sprites/test.png"),
+                                },
                             },
                             amount = 50,
                         }),
                     },
                     assets = utils.Assets{
                         visual = utils.Spritesheet{
-                            path = "sprites/items/potions/test.png",
+                            path = utils.Texture_Asset_Path(
+                                "sprites/items/potions/test.png",
+                            ),
                             animations = {
                                 "use" = utils.Animation{
                                     frames = {0, 1, 2, 3},
@@ -185,7 +191,9 @@ test_potion_parser :: proc(t: ^testing.T) {
                         effects.Effect(effects.Speed_Modifier{
                             id = "test_speed",
                             assets = utils.Assets{
-                                visual = utils.Sprite{path = "sprites/test.png"},
+                                visual = utils.Sprite{
+                                    path = utils.Texture_Asset_Path("sprites/test.png"),
+                                },
                             },
                             multiplier = 1.5,
                             duration = 10.0,
@@ -193,7 +201,9 @@ test_potion_parser :: proc(t: ^testing.T) {
                     },
                     assets = utils.Assets{
                         visual = utils.Spritesheet{
-                            path = "sprites/items/potions/test_throw.png",
+                            path = utils.Texture_Asset_Path(
+                                "sprites/items/potions/test_throw.png",
+                            ),
                             animations = {
                                 "use" = utils.Animation{
                                     frames = {0, 1, 2, 3},
