@@ -11,6 +11,7 @@ import "data_loading"
 import "game/model/effects"
 import "game/parsers"
 import "game/registry"
+import "ui"
 
 main :: proc() {
     when ODIN_DEBUG {
@@ -203,4 +204,24 @@ main :: proc() {
     fmt.println(registry.get_armor(&armor_registry, "iron_boots"))
 
     vmem.arena_free_all(&definition_arena)
+
+    run_ui_manager_demo()
+}
+
+run_ui_manager_demo :: proc() {
+    rl.InitWindow(960, 640, "B.O.N.K. UI Manager Demo")
+    defer rl.CloseWindow()
+    rl.SetTargetFPS(60)
+
+    layer_state := ui.init_ui_layer_state(context.allocator)
+    defer ui.destroy_ui_layer_state(&layer_state)
+    controller := ui.init_ui_controller(&layer_state)
+
+    for !rl.WindowShouldClose() {
+        ui.update_ui(&controller)
+
+        rl.BeginDrawing()
+        ui.draw_ui(&controller)
+        rl.EndDrawing()
+    }
 }
